@@ -566,7 +566,7 @@ FERRAMENTAS = [
     ("b", "mcp", "MCP"), ("d", "dax", "DAX"),
 ]
 CL, CA, COLS, FILAS, PARADAS = 89, 88, 14, 12, 12  # largura e altura da casa; colunas; fileiras do quadro que anda e do parado
-SEMENTE = 118  # escolhida com ferramentas/sorteio.py, que compara centenas de partidas
+SEMENTE = 29  # escolhida com ferramentas/sorteio.py, que compara centenas de partidas
 
 
 def medidas(casas, forma):
@@ -745,8 +745,8 @@ def stack():
             svg(f"{nome}-{tema}.svg", W, filas * CA + 32, f'<path fill="{c["fundo"]}" d="M0 0h{W}v{filas * CA + 32}H0z"/>{defs}<g transform="translate({X} 16)">{corpo}</g>', "Stack de Lucas Rikelmi em peças que caem, se encaixam e somem quando a fileira enche", css)
         svg(f"respiro-{tema}.svg", 40, 40, "", "")
         for arq, txt, ic in (("ver-stack", "Parar e ver a stack completa", "M30 23h9v26h-9zM46 23h9v26h-9z"), ("soltar-stack", "Soltar as peças", "M31 21l25 15-25 15z")):
-            w = contorno(txt, 29, 700, 88)[1] + 96
-            svg(f"{arq}-{tema}.svg", round(w), 72, f'<rect width="{w:.0f}" height="72" rx="36" fill="{SOL}"/><path fill="{TINTA}" d="{ic}"/>' + t(txt, 29, 68, 46, TINTA, peso=700, larg=88), txt)
+            w = contorno("Parar e ver a stack completa", 29, 700, 88)[1] + 96  # mesma largura nos dois, para o botão não mudar de tamanho
+            svg(f"{arq}-{tema}.svg", round(w), 72, f'<rect width="{w:.0f}" height="72" rx="36" fill="{SOL}"/><g transform="translate({(w - 96 - contorno(txt, 29, 700, 88)[1]) / 2:.0f})"><path fill="{TINTA}" d="{ic}"/>' + t(txt, 29, 68, 46, TINTA, peso=700, larg=88) + "</g>", txt)
 
 
 # ── botões dos links ─────────────────────────────────────────────────────────
