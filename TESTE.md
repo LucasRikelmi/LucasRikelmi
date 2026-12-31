@@ -1,1 +1,0 @@
-<div><details name="k" open><summary>a</summary><rp id="t1">.</rp><a id="t4" hidden>z</a><picture><source id="t2" srcset="imagens/respiro-claro.svg"><img src="imagens/respiro-claro.svg"></picture></details><details><summary>b</summary><ruby><rp id="t3">.</rp></ruby></details></div>
