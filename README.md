@@ -1,115 +1,131 @@
-<a href="https://lucasrikelmi.dev"><img src="imagens/abertura.svg" width="100%" alt="Eu tiro sistemas do papel. Lucas Rikelmi, desenvolvedor de software em Goiás."></a>
+<picture><source media="(prefers-color-scheme: dark)" srcset="imagens/abertura-escuro.svg"><img src="imagens/abertura-claro.svg" width="100%" alt="Lucas Rikelmi. Software que resolve operação. Aparecida de Goiânia, GO. Ao lado, um tabuleiro anima o fim de uma partida de xadrez."></picture>
 
-Sou de Aparecida de Goiânia, estudo Ciência da Computação na PUC Goiás e faço software, do banco de dados à tela. Procuro estágio em desenvolvimento de software e dados, remoto ou em Goiânia e região.
+<a href="https://lucasrikelmi.dev"><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/link-portfolio-escuro.svg"><img src="imagens/link-portfolio-claro.svg" height="42" alt="Portfólio"></picture></a>
+<a href="https://lucasrikelmi.dev/curriculo/Curriculo_Lucas_Rikelmi.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/link-curriculo-escuro.svg"><img src="imagens/link-curriculo-claro.svg" height="42" alt="Currículo em PDF"></picture></a>
+<a href="https://www.linkedin.com/in/lucasrikelmi"><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/link-linkedin-escuro.svg"><img src="imagens/link-linkedin-claro.svg" height="42" alt="LinkedIn"></picture></a>
+<a href="mailto:lucas@lucasrikelmi.dev"><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/link-email-escuro.svg"><img src="imagens/link-email-claro.svg" height="42" alt="E-mail: lucas@lucasrikelmi.dev"></picture></a>
 
-**[Portfólio](https://lucasrikelmi.dev)** · **[Currículo em PDF](https://lucasrikelmi.dev/curriculo/Curriculo_Lucas_Rikelmi.pdf)** · **[LinkedIn](https://www.linkedin.com/in/lucasrikelmi)** · **[lucas@lucasrikelmi.dev](mailto:lucas@lucasrikelmi.dev)**
+Estudo Ciência da Computação na PUC Goiás e procuro estágio em desenvolvimento ou dados, remoto ou em Goiânia e região.
 
-## Cadê o 1200 da T-63?
+## Um lance vale o título mundial
 
-Você tem uma carta para a Avenida T-63, 1200, em Goiânia. Os números sobem da esquerda para a direita. **Clique em uma porta para bater** e ache o lugar com o mínimo de batidas.
-
-<table><tr>
-<td valign="top"><details><summary><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/porta-1.svg"><img src="imagens/porta-1.svg" width="60" alt="Bater na porta 1"></picture></summary><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/numero-980.svg"><img src="imagens/numero-980.svg" width="60" alt="Número 980: o 1200 fica mais adiante"></picture></details></td>
-<td valign="top"><details><summary><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/porta-2.svg"><img src="imagens/porta-2.svg" width="60" alt="Bater na porta 2"></picture></summary><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/numero-1100.svg"><img src="imagens/numero-1100.svg" width="60" alt="Número 1100: o 1200 fica mais adiante"></picture></details></td>
-<td valign="top"><details><summary><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/porta-3.svg"><img src="imagens/porta-3.svg" width="60" alt="Bater na porta 3"></picture></summary><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/numero-1196.svg"><img src="imagens/numero-1196.svg" width="60" alt="Número 1196: quase, fica entre o 1196 e o 1202"></picture></details></td>
-<td valign="top"><details><summary><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/porta-4.svg"><img src="imagens/porta-4.svg" width="60" alt="Bater na porta 4"></picture></summary><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/numero-1202.svg"><img src="imagens/numero-1202.svg" width="60" alt="Número 1202: quase, fica entre o 1196 e o 1202"></picture></details></td>
-<td valign="top"><details><summary><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/porta-5.svg"><img src="imagens/porta-5.svg" width="60" alt="Bater na porta 5"></picture></summary><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/numero-1210.svg"><img src="imagens/numero-1210.svg" width="60" alt="Número 1210: já passou do 1200"></picture></details></td>
-<td valign="top"><details><summary><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/porta-6.svg"><img src="imagens/porta-6.svg" width="60" alt="Bater na porta 6"></picture></summary><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/numero-1218.svg"><img src="imagens/numero-1218.svg" width="60" alt="Número 1218: já passou do 1200"></picture></details></td>
-<td valign="top"><details><summary><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/porta-7.svg"><img src="imagens/porta-7.svg" width="60" alt="Bater na porta 7"></picture></summary><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/numero-1222.svg"><img src="imagens/numero-1222.svg" width="60" alt="Número 1222: já passou do 1200"></picture></details></td>
-<td valign="top"><details><summary><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/porta-8.svg"><img src="imagens/porta-8.svg" width="60" alt="Bater na porta 8"></picture></summary><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/numero-1230.svg"><img src="imagens/numero-1230.svg" width="60" alt="Número 1230: já passou do 1200"></picture></details></td>
-<td valign="top"><details><summary><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/porta-9.svg"><img src="imagens/porta-9.svg" width="60" alt="Bater na porta 9"></picture></summary><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/numero-1296.svg"><img src="imagens/numero-1296.svg" width="60" alt="Número 1296: já passou do 1200"></picture></details></td>
-</tr></table>
+Mundial de 2016, última partida do desempate: Carlsen contra Karjakin. As brancas jogam, e as pretas ameaçam mate no próximo lance. **O que você faz no lugar do Carlsen?** Clique em um lance para ver no tabuleiro.
 
 <details>
-<summary><b>Desisto, ou já achei: ver a resposta</b></summary>
+<summary><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/lance-torre-f7-escuro.svg"><img src="imagens/lance-torre-f7-claro.svg" width="300" alt="Torre captura em f7"></picture></summary>
 <br>
-<picture><source media="(prefers-color-scheme: dark)" srcset="imagens/resposta.webp"><img src="imagens/resposta.webp" width="100%" alt="Mapa da Avenida T-63 com um alfinete entre os números 1196 e 1202"></picture>
 
-**O 1200 não existe no cadastro do Censo de 2022.** Ele cairia entre o 1196 e o 1202, e é ali que o [Candeia](https://github.com/LucasRikelmi/candeia) põe o alfinete, avisando que a posição é estimada.
+<picture><source media="(prefers-color-scheme: dark)" srcset="imagens/torre-f7-escuro.svg"><img src="imagens/torre-f7-claro.svg" width="460" alt="Tabuleiro animado depois do lance: Torre captura em f7"></picture>
 
-Começando pela porta do meio, três batidas resolvem, porque cada uma descarta metade da rua. É uma busca binária. As portas são reais: nove números do lado par da avenida, no Setor Bueno.
+**Não deu tempo.** A torre ameaça, mas é a vez das pretas: dama em g2, apoiada pela torre em a2, e acabou.
 
 </details>
 
-## Projetos
+<details>
+<summary><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/lance-dama-h6-escuro.svg"><img src="imagens/lance-dama-h6-claro.svg" width="300" alt="Dama em h6, entregando a dama"></picture></summary>
+<br>
 
-<a href="https://candeia.lucasrikelmi.dev/exemplo/"><img src="imagens/candeia.webp" align="left" width="130" hspace="12" alt="Candeia: um endereço anotado à mão"></a>
+<picture><source media="(prefers-color-scheme: dark)" srcset="imagens/dama-h6-escuro.svg"><img src="imagens/dama-h6-claro.svg" width="100%" alt="Tabuleiro animado depois do lance: Dama em h6, entregando a dama"></picture>
+
+**É esse.** Carlsen entregou a dama e Karjakin abandonou: qualquer captura leva mate no lance seguinte. Foi o último lance do Mundial de 2016, em Nova York.
+
+</details>
+
+<details>
+<summary><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/lance-dama-d6-escuro.svg"><img src="imagens/lance-dama-d6-claro.svg" width="300" alt="Dama captura em d6"></picture></summary>
+<br>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="imagens/dama-d6-escuro.svg"><img src="imagens/dama-d6-claro.svg" width="460" alt="Tabuleiro animado depois do lance: Dama captura em d6"></picture>
+
+**Um peão a mais e um título a menos.** As pretas respondem com dama em g2, mate.
+
+</details>
+
+## O que eu construí
+
+<a href="https://candeia.lucasrikelmi.dev/exemplo/"><img src="imagens/candeia.webp" align="right" width="350" alt="Tela do projeto Candeia"></a>
 
 ### Candeia
 
-Acha endereço brasileiro no mapa sem API paga, sem chave e sem mandar o dado para fora. A busca roda no navegador, sobre o cadastro do Censo de 2022, e a biblioteca está no npm.
+Biblioteca no npm que transforma endereço brasileiro em latitude e longitude. O índice do Censo tem um arquivo por município, e em cidade grande o navegador baixa só a fatia da rua pedida. Cada pull request mede o acerto em 14 mil endereços e falha se algum grupo piorar mais de 1 ponto.
 
-<i>JavaScript, Python, DuckDB, Parquet</i><br>
-<b><a href="https://candeia.lucasrikelmi.dev/exemplo/">Testar um endereço</a> · <a href="https://github.com/LucasRikelmi/candeia">Código</a> · <a href="https://dados.lucasrikelmi.dev">Dados abertos</a></b>
+<i>JavaScript, Python, DuckDB, Parquet</i>
+
+<b><a href="https://candeia.lucasrikelmi.dev/exemplo/"><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/abrir-escuro.svg"><img src="imagens/abrir-claro.svg" width="16" height="16" alt=""></picture> Abrir</a> &nbsp; <a href="https://github.com/LucasRikelmi/candeia"><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/github-escuro.svg"><img src="imagens/github-claro.svg" width="16" height="16" alt=""></picture> Código</a></b>
 
 <br clear="both">
 
-<a href="https://locadora.lucasrikelmi.dev"><img src="imagens/locadora.webp" align="left" width="130" hspace="12" alt="Locadora: um contrato de locação"></a>
+<a href="https://locadora.lucasrikelmi.dev"><img src="imagens/locadora.webp" align="right" width="350" alt="Tela do projeto Locadora"></a>
 
 ### Locadora
 
-Oito atendentes alugam o mesmo carro no mesmo instante, e só um contrato fecha. Cuida da frota, da devolução e do caixa. Está no ar com dados fictícios: entre como <code>gestor</code>, senha <code>locadora-demo</code>.
+Sistema de aluguel de carros com API em Spring Boot e telas em React, publicado na Azure com Docker. O contrato trava o veículo no PostgreSQL, então pedidos simultâneos não alugam o mesmo carro duas vezes. Para entrar: <code>gestor</code> e <code>locadora-demo</code>.
 
-<i>Java 17, Spring Boot 3, PostgreSQL, React, TypeScript, Docker, Azure</i><br>
-<b><a href="https://locadora.lucasrikelmi.dev">Abrir o sistema</a> · <a href="https://github.com/LucasRikelmi/locadora">Código</a></b>
+<i>Java 17, Spring Boot 3, PostgreSQL, React, TypeScript</i>
+
+<b><a href="https://locadora.lucasrikelmi.dev"><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/abrir-escuro.svg"><img src="imagens/abrir-claro.svg" width="16" height="16" alt=""></picture> Abrir</a> &nbsp; <a href="https://github.com/LucasRikelmi/locadora"><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/github-escuro.svg"><img src="imagens/github-claro.svg" width="16" height="16" alt=""></picture> Código</a></b>
 
 <br clear="both">
 
-<a href="https://simulador.lucasrikelmi.dev/"><img src="imagens/simulador.webp" align="left" width="130" hspace="12" alt="Simulador RV32: um pente de memória"></a>
+<a href="https://simulador.lucasrikelmi.dev/"><img src="imagens/simulador.webp" align="right" width="350" alt="Tela do projeto Simulador RV32"></a>
 
 ### Simulador RV32
 
-Um computador RISC-V por dentro, ciclo a ciclo: cache, barramento, DMA e interrupções. Copiar 64 palavras leva 2.760 ciclos pela CPU e 242 pelo DMA.
+Roda assembly RISC-V no navegador, com parte do RV32I, e conta onde cada ciclo é gasto: cache, barramento, DMA ou interrupção. O núcleo em TypeScript é testado à parte da tela.
 
-<i>TypeScript, Angular, Vitest</i><br>
-<b><a href="https://simulador.lucasrikelmi.dev/">Abrir o simulador</a> · <a href="https://github.com/LucasRikelmi/simulador-rv32">Código</a></b>
+<i>TypeScript, Angular, Vitest</i>
 
-<br clear="both">
-
-<a href="https://lucasrikelmi.dev/lab/cnefe/"><img src="imagens/brasil.webp" align="left" width="130" hspace="12" alt="Brasil em pontos: o mapa do Brasil em 5.570 pontos"></a>
-
-### Brasil em pontos
-
-Os 111 milhões de registros do Censo de 2022 somados por município, em um mapa que mostra onde havia obra e onde a porta não tem número.
-
-<i>Python, DuckDB, Canvas, Power BI</i><br>
-<b><a href="https://lucasrikelmi.dev/lab/cnefe/">Abrir o mapa</a></b>
+<b><a href="https://simulador.lucasrikelmi.dev/"><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/abrir-escuro.svg"><img src="imagens/abrir-claro.svg" width="16" height="16" alt=""></picture> Abrir</a> &nbsp; <a href="https://github.com/LucasRikelmi/simulador-rv32"><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/github-escuro.svg"><img src="imagens/github-claro.svg" width="16" height="16" alt=""></picture> Código</a></b>
 
 <br clear="both">
 
-<a href="https://lucasrikelmi.github.io/benigno-gestao-competencias/"><img src="imagens/benigno.webp" align="left" width="130" hspace="12" alt="Benigno: um check-in semanal"></a>
+<a href="https://lucasrikelmi.dev/lab/cnefe/"><img src="imagens/brasil.webp" align="right" width="350" alt="Tela do projeto Censo em mapa"></a>
+
+### Censo em mapa
+
+Um pipeline soma 111 milhões de linhas do CNEFE por município, e o total de endereços bate com o publicado pelo IBGE. O resultado abre em um mapa feito em canvas, sem biblioteca, e em um relatório do Power BI.
+
+<i>Python, DuckDB, Canvas, Power BI</i>
+
+<b><a href="https://lucasrikelmi.dev/lab/cnefe/"><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/abrir-escuro.svg"><img src="imagens/abrir-claro.svg" width="16" height="16" alt=""></picture> Abrir</a></b>
+
+<br clear="both">
+
+<a href="https://lucasrikelmi.github.io/benigno-gestao-competencias/"><img src="imagens/benigno.webp" align="right" width="350" alt="Tela do projeto Benigno"></a>
 
 ### Benigno
 
-A equipe dá uma nota por semana, e humor baixo com meta atrasada vira aviso para o gestor. Projeto acadêmico em equipe: fiz o front-end e parte da arquitetura.
+Acompanhamento semanal de humor e metas, com cinco perfis de acesso e uma camada única para falar com a API. Trabalho em equipe na PUC Goiás: a interface e parte da arquitetura são minhas.
 
-<i>JavaScript, HTML e CSS, OpenAPI</i><br>
-<b><a href="https://lucasrikelmi.github.io/benigno-gestao-competencias/">Abrir a demonstração</a> · <a href="https://github.com/LucasRikelmi/benigno-gestao-competencias">Código</a></b>
+<i>JavaScript, HTML e CSS, OpenAPI</i>
+
+<b><a href="https://lucasrikelmi.github.io/benigno-gestao-competencias/"><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/abrir-escuro.svg"><img src="imagens/abrir-claro.svg" width="16" height="16" alt=""></picture> Abrir</a> &nbsp; <a href="https://github.com/LucasRikelmi/benigno-gestao-competencias"><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/github-escuro.svg"><img src="imagens/github-claro.svg" width="16" height="16" alt=""></picture> Código</a></b>
 
 <br clear="both">
 
-<a href="https://lucasrikelmi.dev/demo/nexo/index.html"><img src="imagens/nexo.webp" align="left" width="130" hspace="12" alt="NEXO: uma carta de confirmação de visita"></a>
+<a href="https://lucasrikelmi.dev/demo/nexo/index.html"><img src="imagens/nexo.webp" align="right" width="350" alt="Tela do projeto NEXO"></a>
 
 ### NEXO
 
-Organiza equipes que visitam empresas: importa a base e gera cartas, recibos e termos em PDF. Tudo fica cifrado no computador de quem usa.
+Gestão de visitas de campo que lê CSV de milhões de linhas sem travar a aba e gera PDF em lote. A base fica cifrada no navegador com AES-256-GCM, e a chave sai da senha por Argon2id.
 
-<i>JavaScript, Web Crypto, IndexedDB</i><br>
-<b><a href="https://lucasrikelmi.dev/demo/nexo/index.html">Abrir a demonstração</a></b>
+<i>JavaScript, Web Crypto, IndexedDB</i>
+
+<b><a href="https://lucasrikelmi.dev/demo/nexo/index.html"><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/abrir-escuro.svg"><img src="imagens/abrir-claro.svg" width="16" height="16" alt=""></picture> Abrir</a></b>
 
 <br clear="both">
 
-## Stack
+## Com o que eu trabalho
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="imagens/stack-escuro.svg"><img src="imagens/stack-claro.svg" width="100%" alt="Faixas com as ferramentas da stack; a lista completa em texto está logo abaixo"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="imagens/stack-escuro.svg"><img src="imagens/stack-claro.svg" width="100%" alt="Ferramentas da stack em peças que caem e se encaixam; a lista em texto está logo abaixo"></picture>
 
 <details>
-<summary><b>Ver a lista, com o projeto em que usei cada uma</b></summary>
+<summary><b>Lista completa, com o projeto em que usei cada ferramenta</b></summary>
 <br>
 
-- **Front-end:** React 19, TypeScript, Tailwind CSS, shadcn/ui, TanStack Query e Vite (Locadora); Angular 22 (Simulador); JavaScript, HTML e CSS sem framework (Candeia, Benigno, NEXO, Brasil em pontos)
+- **Front-end:** React 19, TypeScript, Tailwind CSS, shadcn/ui, TanStack Query e Vite (Locadora); Angular 22 (Simulador); JavaScript, HTML e CSS sem framework (Candeia, Benigno, NEXO, Censo em mapa)
 - **Back-end:** Java 17, Spring Boot 3, Spring Security, JPA e Hibernate (Locadora); C# e .NET 10 (servidor MCP do Candeia); Node.js e Python (Candeia)
-- **Dados e mapas:** PostgreSQL 16 e Flyway (Locadora); DuckDB, Parquet e Leaflet (Candeia); Power BI e DAX (Brasil em pontos); IndexedDB e KML (NEXO)
+- **Dados e mapas:** PostgreSQL 16 e Flyway (Locadora); DuckDB, Parquet e Leaflet (Candeia); Power BI e DAX (Censo em mapa); IndexedDB e KML (NEXO)
 - **Segurança:** JWT e BCrypt (Locadora); AES-256-GCM e Argon2id (NEXO); CTF, fora do trabalho
 - **Testes e entrega:** JUnit 5, Testcontainers, Playwright, Docker e Azure (Locadora); Vitest (Locadora, Simulador); node:test (Candeia); GitHub Actions
 - **Baixo nível:** RISC-V, Assembly, cache, DMA e interrupções (Simulador)

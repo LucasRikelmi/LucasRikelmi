@@ -1,38 +1,76 @@
 #!/usr/bin/env python3
-"""Preenche o jogo e os projetos no README. Uso: python3 ferramentas/monta.py < ferramentas/README.modelo.md > README.md"""
-import sys
-
-PORTAS = [980, 1100, 1196, 1202, 1210, 1218, 1222, 1230, 1296]
+"""Monta o README. Uso: python3 ferramentas/monta.py > README.md (rodar na raiz do repositório)"""
+G = "https://github.com/LucasRikelmi/"
 
 
-def fig(arq, larg, alt):
-    # <picture> com tema evita que o GitHub embrulhe a imagem em um link, o que impediria o clique no <summary>
-    return f'<picture><source media="(prefers-color-scheme: dark)" srcset="imagens/{arq}"><img src="imagens/{arq}" width="{larg}" alt="{alt}"></picture>'
+def fig(nome, alt, attr):
+    # <picture> com tema também evita que o GitHub embrulhe a imagem em um link, o que impediria o clique no <summary>
+    return f'<picture><source media="(prefers-color-scheme: dark)" srcset="imagens/{nome}-escuro.svg"><img src="imagens/{nome}-claro.svg" {attr} alt="{alt}"></picture>'
 
 
-celulas = []
-for i, n in enumerate(PORTAS, 1):
-    dica = "quase, fica entre o 1196 e o 1202" if n in (1196, 1202) else "o 1200 fica mais adiante" if n < 1200 else "já passou do 1200"
-    celulas.append(f'<td valign="top"><details><summary>{fig(f"porta-{i}.svg", 60, f"Bater na porta {i}")}</summary>{fig(f"numero-{n}.svg", 60, f"Número {n}: {dica}")}</details></td>')
-jogo = "<table><tr>\n" + "\n".join(celulas) + "\n</tr></table>"
+BOTOES = [("portfolio", "Portfólio", "https://lucasrikelmi.dev"), ("curriculo", "Currículo em PDF", "https://lucasrikelmi.dev/curriculo/Curriculo_Lucas_Rikelmi.pdf"),
+          ("linkedin", "LinkedIn", "https://www.linkedin.com/in/lucasrikelmi"), ("email", "E-mail: lucas@lucasrikelmi.dev", "mailto:lucas@lucasrikelmi.dev")]
+botoes = "\n".join(f'<a href="{u}">{fig("link-" + k, alt, 'height="42"')}</a>' for k, alt, u in BOTOES)
 
-R = "https://github.com/LucasRikelmi/"
+LANCES = [
+    ("torre-f7", "Torre captura em f7", 'width="460"', "**Não deu tempo.** A torre ameaça, mas é a vez das pretas: dama em g2, apoiada pela torre em a2, e acabou."),
+    ("dama-h6", "Dama em h6, entregando a dama", 'width="100%"', "**É esse.** Carlsen entregou a dama e Karjakin abandonou: qualquer captura leva mate no lance seguinte. Foi o último lance do Mundial de 2016, em Nova York."),
+    ("dama-d6", "Dama captura em d6", 'width="460"', "**Um peão a mais e um título a menos.** As pretas respondem com dama em g2, mate."),
+]
+jogo = "\n\n".join(
+    f"<details>\n<summary>{fig('lance-' + k, alt, 'width="300"')}</summary>\n<br>\n\n{fig(k, 'Tabuleiro animado depois do lance: ' + alt, larg)}\n\n{txt}\n\n</details>"
+    for k, alt, larg, txt in LANCES)
+
 PROJETOS = [
-    ("candeia", "Candeia", "um endereço anotado à mão", "Acha endereço brasileiro no mapa sem API paga, sem chave e sem mandar o dado para fora. A busca roda no navegador, sobre o cadastro do Censo de 2022, e a biblioteca está no npm.",
-     "JavaScript, Python, DuckDB, Parquet", [("Testar um endereço", "https://candeia.lucasrikelmi.dev/exemplo/"), ("Código", R + "candeia"), ("Dados abertos", "https://dados.lucasrikelmi.dev")]),
-    ("locadora", "Locadora", "um contrato de locação", "Oito atendentes alugam o mesmo carro no mesmo instante, e só um contrato fecha. Cuida da frota, da devolução e do caixa. Está no ar com dados fictícios: entre como <code>gestor</code>, senha <code>locadora-demo</code>.",
-     "Java 17, Spring Boot 3, PostgreSQL, React, TypeScript, Docker, Azure", [("Abrir o sistema", "https://locadora.lucasrikelmi.dev"), ("Código", R + "locadora")]),
-    ("simulador", "Simulador RV32", "um pente de memória", "Um computador RISC-V por dentro, ciclo a ciclo: cache, barramento, DMA e interrupções. Copiar 64 palavras leva 2.760 ciclos pela CPU e 242 pelo DMA.",
-     "TypeScript, Angular, Vitest", [("Abrir o simulador", "https://simulador.lucasrikelmi.dev/"), ("Código", R + "simulador-rv32")]),
-    ("brasil", "Brasil em pontos", "o mapa do Brasil em 5.570 pontos", "Os 111 milhões de registros do Censo de 2022 somados por município, em um mapa que mostra onde havia obra e onde a porta não tem número.",
-     "Python, DuckDB, Canvas, Power BI", [("Abrir o mapa", "https://lucasrikelmi.dev/lab/cnefe/")]),
-    ("benigno", "Benigno", "um check-in semanal", "A equipe dá uma nota por semana, e humor baixo com meta atrasada vira aviso para o gestor. Projeto acadêmico em equipe: fiz o front-end e parte da arquitetura.",
-     "JavaScript, HTML e CSS, OpenAPI", [("Abrir a demonstração", "https://lucasrikelmi.github.io/benigno-gestao-competencias/"), ("Código", R + "benigno-gestao-competencias")]),
-    ("nexo", "NEXO", "uma carta de confirmação de visita", "Organiza equipes que visitam empresas: importa a base e gera cartas, recibos e termos em PDF. Tudo fica cifrado no computador de quem usa.",
-     "JavaScript, Web Crypto, IndexedDB", [("Abrir a demonstração", "https://lucasrikelmi.dev/demo/nexo/index.html")]),
+    ("candeia", "Candeia", "Biblioteca no npm que transforma endereço brasileiro em latitude e longitude. O índice do Censo tem um arquivo por município, e em cidade grande o navegador baixa só a fatia da rua pedida. Cada pull request mede o acerto em 14 mil endereços e falha se algum grupo piorar mais de 1 ponto.",
+     "JavaScript, Python, DuckDB, Parquet", "https://candeia.lucasrikelmi.dev/exemplo/", G + "candeia"),
+    ("locadora", "Locadora", "Sistema de aluguel de carros com API em Spring Boot e telas em React, publicado na Azure com Docker. O contrato trava o veículo no PostgreSQL, então pedidos simultâneos não alugam o mesmo carro duas vezes. Para entrar: <code>gestor</code> e <code>locadora-demo</code>.",
+     "Java 17, Spring Boot 3, PostgreSQL, React, TypeScript", "https://locadora.lucasrikelmi.dev", G + "locadora"),
+    ("simulador", "Simulador RV32", "Roda assembly RISC-V no navegador, com parte do RV32I, e conta onde cada ciclo é gasto: cache, barramento, DMA ou interrupção. O núcleo em TypeScript é testado à parte da tela.",
+     "TypeScript, Angular, Vitest", "https://simulador.lucasrikelmi.dev/", G + "simulador-rv32"),
+    ("brasil", "Censo em mapa", "Um pipeline soma 111 milhões de linhas do CNEFE por município, e o total de endereços bate com o publicado pelo IBGE. O resultado abre em um mapa feito em canvas, sem biblioteca, e em um relatório do Power BI.",
+     "Python, DuckDB, Canvas, Power BI", "https://lucasrikelmi.dev/lab/cnefe/", None),
+    ("benigno", "Benigno", "Acompanhamento semanal de humor e metas, com cinco perfis de acesso e uma camada única para falar com a API. Trabalho em equipe na PUC Goiás: a interface e parte da arquitetura são minhas.",
+     "JavaScript, HTML e CSS, OpenAPI", "https://lucasrikelmi.github.io/benigno-gestao-competencias/", G + "benigno-gestao-competencias"),
+    ("nexo", "NEXO", "Gestão de visitas de campo que lê CSV de milhões de linhas sem travar a aba e gera PDF em lote. A base fica cifrada no navegador com AES-256-GCM, e a chave sai da senha por Argon2id.",
+     "JavaScript, Web Crypto, IndexedDB", "https://lucasrikelmi.dev/demo/nexo/index.html", None),
 ]
 blocos = []
-for arq, nome, alt, texto, com, links in PROJETOS:
-    ls = " · ".join(f'<a href="{u}">{r}</a>' for r, u in links)
-    blocos.append(f'<a href="{links[0][1]}"><img src="imagens/{arq}.webp" align="left" width="130" hspace="12" alt="{nome}: {alt}"></a>\n\n### {nome}\n\n{texto}\n\n<i>{com}</i><br>\n<b>{ls}</b>\n\n<br clear="both">')
-sys.stdout.write(sys.stdin.read().replace("@@JOGO@@", jogo).replace("@@PROJETOS@@", "\n\n".join(blocos)))
+for k, nome, texto, com, demo, cod in PROJETOS:
+    ic = lambda n: fig(n, "", 'width="16" height="16"')
+    ls = f'<a href="{demo}">{ic("abrir")} Abrir</a>' + (f' &nbsp; <a href="{cod}">{ic("github")} Código</a>' if cod else "")
+    blocos.append(f'<a href="{demo}"><img src="imagens/{k}.webp" align="right" width="350" alt="Tela do projeto {nome}"></a>\n\n### {nome}\n\n{texto}\n\n<i>{com}</i>\n\n<b>{ls}</b>\n\n<br clear="both">')
+
+print(f"""{fig("abertura", "Lucas Rikelmi. Software que resolve operação. Aparecida de Goiânia, GO. Ao lado, um tabuleiro anima o fim de uma partida de xadrez.", 'width="100%"')}
+
+{botoes}
+
+Estudo Ciência da Computação na PUC Goiás e procuro estágio em desenvolvimento ou dados, remoto ou em Goiânia e região.
+
+## Um lance vale o título mundial
+
+Mundial de 2016, última partida do desempate: Carlsen contra Karjakin. As brancas jogam, e as pretas ameaçam mate no próximo lance. **O que você faz no lugar do Carlsen?** Clique em um lance para ver no tabuleiro.
+
+{jogo}
+
+## O que eu construí
+
+{(chr(10) * 2).join(blocos)}
+
+## Com o que eu trabalho
+
+{fig("stack", "Ferramentas da stack em peças que caem e se encaixam; a lista em texto está logo abaixo", 'width="100%"')}
+
+<details>
+<summary><b>Lista completa, com o projeto em que usei cada ferramenta</b></summary>
+<br>
+
+- **Front-end:** React 19, TypeScript, Tailwind CSS, shadcn/ui, TanStack Query e Vite (Locadora); Angular 22 (Simulador); JavaScript, HTML e CSS sem framework (Candeia, Benigno, NEXO, Censo em mapa)
+- **Back-end:** Java 17, Spring Boot 3, Spring Security, JPA e Hibernate (Locadora); C# e .NET 10 (servidor MCP do Candeia); Node.js e Python (Candeia)
+- **Dados e mapas:** PostgreSQL 16 e Flyway (Locadora); DuckDB, Parquet e Leaflet (Candeia); Power BI e DAX (Censo em mapa); IndexedDB e KML (NEXO)
+- **Segurança:** JWT e BCrypt (Locadora); AES-256-GCM e Argon2id (NEXO); CTF, fora do trabalho
+- **Testes e entrega:** JUnit 5, Testcontainers, Playwright, Docker e Azure (Locadora); Vitest (Locadora, Simulador); node:test (Candeia); GitHub Actions
+- **Baixo nível:** RISC-V, Assembly, cache, DMA e interrupções (Simulador)
+- **Experiência profissional:** Windows Server, suporte técnico, Excel e VBA
+
+</details>""")
