@@ -192,6 +192,26 @@ def selo(tipo, casa, L, extra=""):
     return f'<g{extra}><circle cx="{x}" cy="{y}" r="17" fill="{fundo}" stroke="{TINTA}" stroke-width="2.5"/>' + t(marca, 22, x, y + 8, letra, a="m") + "</g>"
 
 
+def decisivo(L, linhas, ameaca):
+    """Destaque do lance que decide: o resto do tabuleiro escurece e a etiqueta ocupa as casas a5 a d3, vazias nas duas posições."""
+    e = L / 62
+    q = lambda n: xy(chess.parse_square(n), L)
+    luz = ("f2", "g2", "h1") if ameaca else ("f4", "h6", "h7", "g7")
+    o = f'<path fill="{TINTA}" fill-opacity=".42" fill-rule="evenodd" d="M0 0h{8 * L}v{8 * L}H0z' + "".join("M{} {}v{L}h{L}v-{L}z".format(*q(n), L=L) for n in luz) + '"/>'
+    if ameaca:
+        (x, y), (gx, gy), (rx, ry) = q("f2"), q("g2"), q("h1")
+        m = L / 2
+        o += (f'<path fill="none" stroke="#c42f3d" stroke-width="{9 * e:.1f}" d="M{x + L * .86:.1f} {y + m}H{gx + L * .5:.1f}"/><path fill="#c42f3d" d="M{gx + L * .82:.1f} {gy + m}l-{24 * e:.1f}-{17 * e:.1f}v{34 * e:.1f}z"/>'
+              f'<circle class="alvo" cx="{rx + m}" cy="{ry + m}" r="{m - 3}" fill="none" stroke="#c42f3d" stroke-width="{6 * e:.1f}"/>')
+    else:
+        (x, y), (fx, fy) = q("h6"), q("f4")
+        o += f'<rect x="{x + 2}" y="{y + 2}" width="{L - 4}" height="{L - 4}" fill="none" stroke="#0f8f9c" stroke-width="{6 * e:.1f}"/>'
+    a, b = linhas
+    o += (f'<g transform="translate({2 * L} {4.5 * L}) rotate(-4) scale({e:.3f})"><path fill="{TINTA}" fill-opacity=".55" d="M-109-55h232v124h-232z"/><path fill="{SOL}" d="M-116-62h232V62h-232z"/>'
+          + t(a, 60, 0, 4, TINTA, a="m") + t(b, 30, 0, 42, TINTA, peso=700, larg=80, a="m") + "</g>")
+    return o
+
+
 def estados():
     """Um tabuleiro parado por lance, para as páginas de partida/. Um arquivo só serve aos dois temas."""
     pasta = SAI / "partida"
@@ -208,8 +228,12 @@ def estados():
             # entre as casas e as peças
             k = o.index("<g>")
             o = o[:k] + f'<path fill="{SOL}" fill-opacity=".7" d="{casas}"/>' + o[k:]
-            if TIPOS[DADOS[n - 1]["tipo"]][2]:
-                o += selo(DADOS[n - 1]["tipo"], m.to_square, L)
+        if n == 98:
+            o += decisivo(L, ("Lance 50", "vale o título"), True)
+        if n == 99:
+            o += decisivo(L, ("Brilhante", "Karjakin abandona"), False)
+        if n and TIPOS[DADOS[n - 1]["tipo"]][2]:
+            o += selo(DADOS[n - 1]["tipo"], m.to_square, L)
         rel = DADOS[n - 1]["relogio"] if n else [1500, 1500]
         vivo = n < len(DADOS)
         hs = "".join(f'<g transform="translate({faixa - 34 - 112} {y})">{desenha_hora(letras, rel[c], vivo and n % 2 == c, rel[c] < 60)}</g>' for c, y in ((1, -67), (0, T8 + 21)))
@@ -265,6 +289,13 @@ def abertura():
                     a, z = (INICIO + i * PASSO + .35) / total * 100, (INICIO + (i + 1) * PASSO) / total * 100
                     css += f".s{i}{{opacity:0;animation:s{i} {total:.2f}s step-end infinite}}@keyframes s{i}{{0%{{opacity:0}}{a:.3f}%{{opacity:1}}{z:.3f}%,100%{{opacity:0}}}}"
                     o += selo(x["tipo"], posicao(i).parse_san(x["san"]).to_square, L, f' class="s{i}"')
+            # fim: o lance que vale o título, com um respiro depois do último lance
+            d = (INICIO + N * PASSO + .9) / total * 100
+            css += f".dec{{animation:dec {total:.2f}s infinite}}@keyframes dec{{0%,{d:.2f}%{{opacity:0}}{d + .5:.2f}%,100%{{opacity:1}}}}.alvo{{animation:alvo 1s ease-in-out infinite alternate}}@keyframes alvo{{from{{stroke-opacity:.35}}}}"
+            o += f'<g class="dec">{decisivo(L, ("Lance 50", "vale o título"), True)}</g>'
+            aviso = (f'<path fill="{c["fundo"]}" d="M-4 0h604v124h-604z"/>' + t("50. Sua vez", 54, 0, 54, c["texto"], larg=75) + f'<rect y="70" width="{larg("as pretas ameaçam mate", 27, 800, 88) + 32:.0f}" height="42" rx="6" fill="#c42f3d"/>'
+                     + t("as pretas ameaçam mate", 27, 16, 100, PAPEL, peso=800, larg=88))
+            aviso = lambda x, y, g=aviso: f'<g transform="translate({x} {y})"><g class="dec">{g}</g></g>'
             # barra de avaliação
             pts = [.5] + [chance(x) for x in DADOS[:N]]
             css += f".bar{{transform:scaleY({pts[-1]:.3f});animation:bar {total:.2f}s infinite}}@keyframes bar{{" + "".join(
@@ -285,13 +316,13 @@ def abertura():
             if not forma:
                 p, c3 = tira("lan", 60, 372, 600, 124, painel(c, 54))
                 corpo = (t("Lucas", 150, 56, 158, c["texto"]) + t("Rikelmi", 150, 56, 286, c["texto"]) + t("Software que resolve operação.", 37, 60, 338, c["texto"], peso=700, larg=88)
-                         + p + t("Defesa Siciliana, variante Prins", 25, 60, 532, c["fraco"], peso=600, larg=95) + f'<g transform="translate(60 552)">{graf}</g>'
+                         + p + aviso(60, 372) + t("Defesa Siciliana, variante Prins", 25, 60, 532, c["fraco"], peso=600, larg=95) + f'<g transform="translate(60 552)">{graf}</g>'
                          + f'<g transform="translate(754 96)">{jogo}</g>')
                 w, h = 1280, 688
             else:
                 p, c3 = tira("lan", 32, 920, 600, 124, painel(c, 54))
                 corpo = (t("Lucas Rikelmi", 112, 30, 114, c["texto"]) + t("Software que resolve operação.", 37, 32, 172, c["texto"], peso=700, larg=88)
-                         + f'<g transform="translate(56 272)">{jogo}</g>' + p + t("Defesa Siciliana, variante Prins", 28, 32, 1080, c["fraco"], peso=600, larg=95) + f'<g transform="translate(20 1104)">{graf}</g>')
+                         + f'<g transform="translate(56 272)">{jogo}</g>' + p + aviso(32, 920) + t("Defesa Siciliana, variante Prins", 28, 32, 1080, c["fraco"], peso=600, larg=95) + f'<g transform="translate(20 1104)">{graf}</g>')
                 w, h = 650, 1212
             css += c3
             svg(f"abertura{forma}-{tema}.svg", w, h, f'<path fill="{c["fundo"]}" d="M0 0h{w}v{h}H0z"/>' + letras.defs() + corpo, "Lucas Rikelmi. Software que resolve operação. Carlsen contra Karjakin, 2016, lance a lance.", css)
