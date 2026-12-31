@@ -18,8 +18,8 @@ MIUDO = 18  # cada <samp> reduz a letra a 85%: com estes, as setas dos <details>
 PEQUENO, NORMAL = "<sup><sup>" + "<samp>" * MIUDO, "</samp>" * MIUDO + "</sup></sup>"
 
 
-def estado(eu, outro, botao, dizer, arte, alt, attr=""):
-    return (f'<details name="stack"{attr}><summary>{alt}</summary><a id="{eu}"></a><br>{fig("respiro", "", 'height="40"')}<br>'
+def estado(eu, outro, curto, botao, dizer, arte, alt, attr=""):
+    return (f'<details name="stack"{attr}><summary>{curto}</summary><a id="{eu}"></a><br>{fig("respiro", "", 'height="40"')}<br>'
             f'<a href="#user-content-{outro}">{fig(botao, dizer, 'height="42"')}</a><br>{fig("respiro", "", 'height="12"')}<br>'
             f'{fig(arte, alt, 'width="100%"')}</details>')
 
@@ -27,8 +27,8 @@ def estado(eu, outro, botao, dizer, arte, alt, attr=""):
 # Um botão com dois estados, sem script: cada estado é um <details>, os dois têm o mesmo name (abrir um fecha o outro),
 # e o botão é um link para dentro do estado oposto. O respiro evita que a barra fixa do GitHub cubra o botão depois do clique. O navegador abre sozinho o <details> que contém o destino de um link.
 interruptor = ("<div>" + PEQUENO
-               + estado("stack-caindo", "stack-parada", "ver-stack", "Parar e ver a stack completa", "stack", "Ferramentas da stack em peças que caem. A lista em texto está logo abaixo", " open")
-               + estado("stack-parada", "stack-caindo", "soltar-stack", "Soltar as peças", "stack-completa", "Todas as ferramentas em peças encaixadas. A lista em texto está logo abaixo")
+               + estado("stack-caindo", "stack-parada", "Caindo", "ver-stack", "Parar e ver a stack completa", "stack", "Ferramentas da stack em peças que caem. A lista em texto está logo abaixo", " open")
+               + estado("stack-parada", "stack-caindo", "Parada", "soltar-stack", "Soltar as peças", "stack-completa", "Todas as ferramentas em peças encaixadas. A lista em texto está logo abaixo")
                + NORMAL + "</div>")
 
 LANCES = [
