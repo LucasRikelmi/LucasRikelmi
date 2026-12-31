@@ -24,10 +24,10 @@ def estado(eu, outro, botao, dizer, arte, alt, attr=""):
 
 # Um botão com dois estados, sem script: cada estado é um <details>, os dois têm o mesmo name (abrir um fecha o outro),
 # e o botão é um link para dentro do estado oposto. O navegador abre sozinho o <details> que contém o destino de um link.
-interruptor = ("<sup>" * MIUDO
+interruptor = ("<div>" + "<sup>" * MIUDO
                + estado("stack-caindo", "stack-parada", "ver-stack", "Parar e ver a stack completa", "stack", "Ferramentas da stack em peças que caem. A lista em texto está logo abaixo", " open")
                + estado("stack-parada", "stack-caindo", "soltar-stack", "Soltar as peças", "stack-completa", "Todas as ferramentas em peças encaixadas. A lista em texto está logo abaixo")
-               + "</sup>" * MIUDO)
+               + "</sup>" * MIUDO + "</div>")
 
 LANCES = [
     ("torre-f7", "Torre captura em f7", 'width="460"', "**Não deu tempo.** A torre ameaça, mas é a vez das pretas: dama em g2, apoiada pela torre em a2, e acabou."),
