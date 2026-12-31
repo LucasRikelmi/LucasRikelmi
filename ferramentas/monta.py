@@ -79,19 +79,19 @@ A partida lá em cima é a última do desempate do Mundial de 2016. Ela para aqu
 
 {(chr(10) * 2).join(blocos)}
 
-<details name="stack" open>
-<summary><h2>Com o que eu trabalho</h2></summary>
-
-{fig("stack", "Ferramentas da stack em peças que caem, se encaixam e somem quando as fileiras enchem. A lista em texto está logo abaixo", 'width="100%"')}
-
-</details>
+## Com o que eu trabalho
 
 <details name="stack">
 <summary>{fig("ver-stack", "Parar e ver a stack completa", 'height="42"')}</summary>
 
 {fig("stack-completa", "Todas as ferramentas em peças encaixadas; a lista em texto, com o projeto de cada uma, está logo abaixo", 'width="100%"')}
 
-*Para as peças voltarem a cair, clique no título "Com o que eu trabalho".*
+</details>
+
+<details name="stack" open>
+<summary><i>Ver as peças caindo</i></summary>
+
+{fig("stack", "Ferramentas da stack em peças que caem, se encaixam e somem quando as fileiras enchem. A lista em texto está logo abaixo", 'width="100%"')}
 
 </details>
 

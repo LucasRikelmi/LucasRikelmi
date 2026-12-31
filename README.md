@@ -139,19 +139,19 @@ Gestão de visitas de campo que lê CSV de milhões de linhas sem travar a aba e
 <br clear="both">
 <br>
 
-<details name="stack" open>
-<summary><h2>Com o que eu trabalho</h2></summary>
-
-<picture><source media="(prefers-color-scheme: dark)" srcset="imagens/stack-escuro.svg"><img src="imagens/stack-claro.svg" width="100%" alt="Ferramentas da stack em peças que caem, se encaixam e somem quando as fileiras enchem. A lista em texto está logo abaixo"></picture>
-
-</details>
+## Com o que eu trabalho
 
 <details name="stack">
 <summary><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/ver-stack-escuro.svg"><img src="imagens/ver-stack-claro.svg" height="42" alt="Parar e ver a stack completa"></picture></summary>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="imagens/stack-completa-escuro.svg"><img src="imagens/stack-completa-claro.svg" width="100%" alt="Todas as ferramentas em peças encaixadas; a lista em texto, com o projeto de cada uma, está logo abaixo"></picture>
 
-*Para as peças voltarem a cair, clique no título "Com o que eu trabalho".*
+</details>
+
+<details name="stack" open>
+<summary><i>Ver as peças caindo</i></summary>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="imagens/stack-escuro.svg"><img src="imagens/stack-claro.svg" width="100%" alt="Ferramentas da stack em peças que caem, se encaixam e somem quando as fileiras enchem. A lista em texto está logo abaixo"></picture>
 
 </details>
 
