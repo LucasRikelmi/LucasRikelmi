@@ -162,10 +162,16 @@ def partida(nomes, cabe, colunas, fileiras, rodadas, semente):
     fila = [n for _ in range(rodadas) for n in sorte.sample(nomes, len(nomes))]
     quadro, usados, jogo, limpas, vao, folga = Quadro(colunas), {}, [], 0, sorte.randrange(colunas), 7
 
+    enche, teto = True, sorte.uniform(.5, .62)  # a partida vai em ondas: acumula até o teto, depois esvazia
     conta = lambda etapas: sum(len(somem) for somem, _ in etapas)
 
     while fila:
         cheio = set(quadro.casas())
+        nivel = len(cheio) / colunas
+        if enche and nivel >= teto * fileiras:
+            enche = False
+        elif not enche and nivel <= 2.5:
+            enche, teto = True, sorte.uniform(.4, .65)
         alt = [max([y + 1 for a, y in cheio if a == x], default=0) for x in range(colunas)]
         falta = alvo - limpas
         # fim: o que falta para completar as fileiras é dividido nas peças que restam
@@ -202,9 +208,8 @@ def partida(nomes, cabe, colunas, fileiras, rodadas, semente):
                     tampa = sum((a, y) not in novo for a, b in cs for y in range(b))
                     h = [max([y + 1 for a, y in novo if a == v], default=0) for v in range(colunas)]
                     ondas = sum(abs(p - q) for p, q in zip(h, h[1:]))
-                    cheias = len(novo) / colunas
                     nota = (-folga * tampa - .6 * h[vao] - .55 * ondas - .25 * topo - .15 * k + sorte.gauss(0, 1.6)
-                            + ((0, 4, 5, 1, -5) if cheias > fileiras * .4 else (0, -4, -8, -12, -16))[len(somem)])
+                            + ((0, -5, -10, -15, -20) if enche else (0, 5, 8, 11, 14))[len(somem)])
                     centro = sum(x for x, _ in cs) / 4  # espalha: evita cair perto de onde caíram as últimas
                     nota -= 1.6 * sum(max(0, 1 - abs(centro - u) / 5) for u in ultimas)
                     if somem:

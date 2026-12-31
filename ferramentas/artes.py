@@ -566,7 +566,7 @@ FERRAMENTAS = [
     ("b", "mcp", "MCP"), ("d", "dax", "DAX"),
 ]
 CL, CA, COLS, FILAS, PARADAS = 89, 88, 14, 12, 12  # largura e altura da casa; colunas; fileiras do quadro que anda e do parado
-SEMENTE = 45  # escolhida com ferramentas/sorteio.py, que compara centenas de partidas
+SEMENTE = 46  # escolhida com ferramentas/sorteio.py, que compara centenas de partidas
 
 
 def medidas(casas, forma):
