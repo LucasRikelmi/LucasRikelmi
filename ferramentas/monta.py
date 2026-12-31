@@ -14,6 +14,23 @@ BOTOES = [("portfolio", "Portfólio", "https://lucasrikelmi.dev"), ("curriculo",
           ("linkedin", "LinkedIn", "https://www.linkedin.com/in/lucasrikelmi"), ("email", "E-mail: lucas@lucasrikelmi.dev", "mailto:lucas@lucasrikelmi.dev")]
 botoes = "\n".join(f'<a href="{u}">{fig("link-" + k, alt, 'height="42"')}</a>' for k, alt, u in BOTOES)
 
+MIUDO = 18  # cada <samp> reduz a letra a 85%: com estes, as setas dos <details> somem. O <sup> zera a altura da linha
+PEQUENO, NORMAL = "<sup><sup>" + "<samp>" * MIUDO, "</samp>" * MIUDO + "</sup></sup>"
+
+
+def estado(eu, outro, curto, botao, dizer, arte, alt, attr=""):
+    return (f'<details name="stack"{attr}><summary>{curto}</summary><a id="{eu}"></a><br>{fig("respiro", "", 'height="40"')}<br>'
+            f'<a href="#user-content-{outro}">{fig(botao, dizer, 'height="42"')}</a><br>{fig("respiro", "", 'height="12"')}<br>'
+            f'{fig(arte, alt, 'width="100%"')}</details>')
+
+
+# Um botão com dois estados, sem script: cada estado é um <details>, os dois têm o mesmo name (abrir um fecha o outro),
+# e o botão é um link para dentro do estado oposto. O respiro evita que a barra fixa do GitHub cubra o botão depois do clique. O navegador abre sozinho o <details> que contém o destino de um link.
+interruptor = ("<div>" + PEQUENO
+               + estado("stack-caindo", "stack-parada", "Caindo", "ver-stack", "Parar e ver a stack completa", "stack", "Ferramentas da stack em peças que caem. A lista em texto está logo abaixo", " open")
+               + estado("stack-parada", "stack-caindo", "Parada", "soltar-stack", "Soltar as peças", "stack-completa", "Todas as ferramentas em peças encaixadas. A lista em texto está logo abaixo")
+               + NORMAL + "</div>")
+
 LANCES = [
     ("torre-f7", "Torre captura em f7", 'width="460"', "**Não deu tempo.** A torre ameaça, mas é a vez das pretas: dama em g2, apoiada pela torre em a2, e acabou."),
     ("dama-h6", "Dama em h6, entregando a dama", 'width="100%"', "**Brilhante, é esse.** Carlsen entregou a dama e Karjakin abandonou: qualquer captura leva mate no lance seguinte. Ele tinha 1min42s no relógio, e Karjakin, 15 segundos."),
@@ -86,19 +103,7 @@ A partida lá em cima é a última do desempate do Mundial de 2016. Ela para aqu
 
 ## Com o que eu trabalho
 
-<details name="stack">
-<summary>{fig("ver-stack", "Parar e ver a stack completa", 'height="42"')}</summary>
-
-{fig("stack-completa", "Todas as ferramentas em peças encaixadas; a lista em texto, com o projeto de cada uma, está logo abaixo", 'width="100%"')}
-
-</details>
-
-<details name="stack" open>
-<summary><i>Ver as peças caindo</i></summary>
-
-{fig("stack", "Ferramentas da stack em peças que caem, se encaixam e somem quando as fileiras enchem. A lista em texto está logo abaixo", 'width="100%"')}
-
-</details>
+{interruptor}
 
 - **Front-end:** React 19, TypeScript, Tailwind CSS, shadcn/ui, TanStack Query e Vite (Locadora); Angular 22 (Simulador); JavaScript, HTML e CSS sem framework (Candeia, Benigno, NEXO, Censo em mapa)
 - **Back-end:** Java 17, Spring Boot 3, Spring Security, JPA e Hibernate (Locadora); C# e .NET 10 ([servidor MCP do Candeia]({G}candeia-mcp)); Node.js e Python (Candeia)
