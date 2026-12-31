@@ -47,7 +47,12 @@ blocos = []
 for k, nome, numero, texto, com, demo, cod in PROJETOS:
     ic = lambda n: fig(n, "", 'width="16" height="16"')
     ls = f'<a href="{demo}">{ic("abrir")} Abrir</a>' + (f' &nbsp; <a href="{cod}">{ic("github")} Código</a>' if cod else "")
-    blocos.append(f'<a href="{demo}"><img src="imagens/{k}.webp" align="right" width="420" alt="Tela do projeto {nome}"></a>\n\n### {nome}\n\n{numero}{texto}\n\n<i>{com}</i>\n\n<b>{ls}</b>\n\n<br clear="both">\n<br>')
+    img = lambda attr: f'<a href="{demo}"><img src="imagens/{k}.webp" {attr} alt="Tela do projeto {nome}"></a>'
+    resto = f'{texto}\n\n<i>{com}</i>\n\n<b>{ls}</b>\n\n'
+    if len(blocos) < 2:  # os dois principais ocupam a coluna inteira
+        blocos.append(f'### {nome}\n\n{numero}{img('width="100%"')}\n\n{resto}<br>\n<br>')
+    else:
+        blocos.append(f'### {nome}\n\n{img('align="right" width="440"')}\n\n{numero}{resto}<br clear="both">\n<br>\n<br>')
 
 CAPA = ('<picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="imagens/abertura-celular-escuro.svg"><source media="(max-width: 600px)" srcset="imagens/abertura-celular-claro.svg">'
         '<source media="(prefers-color-scheme: dark)" srcset="imagens/abertura-escuro.svg"><img src="imagens/abertura-claro.svg" width="100%" '

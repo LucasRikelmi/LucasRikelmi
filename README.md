@@ -53,11 +53,11 @@ A partida lá em cima é a última do desempate do Mundial de 2016. Ela para aqu
 
 ## O que eu construí
 
-<a href="https://candeia.lucasrikelmi.dev/exemplo/"><img src="imagens/candeia.webp" align="right" width="420" alt="Tela do projeto Candeia"></a>
-
 ### Candeia
 
 **96,1% dos endereços com número ficam a até 100 m do ponto do Censo**, em [municípios que não entraram no ajuste](https://github.com/LucasRikelmi/candeia#comparação-numa-amostra-nova).
+
+<a href="https://candeia.lucasrikelmi.dev/exemplo/"><img src="imagens/candeia.webp" width="100%" alt="Tela do projeto Candeia"></a>
 
 Biblioteca no npm que transforma endereço brasileiro em latitude e longitude. O índice do Censo tem um arquivo por município, e em cidade grande o navegador baixa só a fatia da rua pedida. Cada pull request mede o acerto em 14 mil endereços e falha se algum grupo piorar mais de 1 ponto. Um [servidor MCP em C#](https://github.com/LucasRikelmi/candeia-mcp) leva essa busca a assistentes de IA.
 
@@ -65,14 +65,14 @@ Biblioteca no npm que transforma endereço brasileiro em latitude e longitude. O
 
 <b><a href="https://candeia.lucasrikelmi.dev/exemplo/"><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/abrir-escuro.svg"><img src="imagens/abrir-claro.svg" width="16" height="16" alt=""></picture> Abrir</a> &nbsp; <a href="https://github.com/LucasRikelmi/candeia"><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/github-escuro.svg"><img src="imagens/github-claro.svg" width="16" height="16" alt=""></picture> Código</a></b>
 
-<br clear="both">
 <br>
-
-<a href="https://locadora.lucasrikelmi.dev"><img src="imagens/locadora.webp" align="right" width="420" alt="Tela do projeto Locadora"></a>
+<br>
 
 ### Locadora
 
 **8 pedidos ao mesmo tempo, 1 contrato.** É um [teste automático](https://github.com/LucasRikelmi/locadora/blob/main/api/src/test/java/org/locadora/locadora_api/service/ContratoServiceTest.java#L148), com PostgreSQL de verdade.
+
+<a href="https://locadora.lucasrikelmi.dev"><img src="imagens/locadora.webp" width="100%" alt="Tela do projeto Locadora"></a>
 
 Sistema de aluguel de carros com API em Spring Boot e telas em React, publicado na Azure com Docker. O contrato trava o veículo no banco, então ninguém aluga o mesmo carro duas vezes. Para entrar: <code>gestor</code> e <code>locadora-demo</code>.
 
@@ -80,12 +80,12 @@ Sistema de aluguel de carros com API em Spring Boot e telas em React, publicado 
 
 <b><a href="https://locadora.lucasrikelmi.dev"><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/abrir-escuro.svg"><img src="imagens/abrir-claro.svg" width="16" height="16" alt=""></picture> Abrir</a> &nbsp; <a href="https://github.com/LucasRikelmi/locadora"><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/github-escuro.svg"><img src="imagens/github-claro.svg" width="16" height="16" alt=""></picture> Código</a></b>
 
-<br clear="both">
+<br>
 <br>
 
-<a href="https://simulador.lucasrikelmi.dev/"><img src="imagens/simulador.webp" align="right" width="420" alt="Tela do projeto Simulador RV32"></a>
-
 ### Simulador RV32
+
+<a href="https://simulador.lucasrikelmi.dev/"><img src="imagens/simulador.webp" align="right" width="440" alt="Tela do projeto Simulador RV32"></a>
 
 **34 instruções do RV32I e 8 pseudoinstruções**, com [montador próprio](https://github.com/LucasRikelmi/simulador-rv32#o-que-ele-simula).
 
@@ -97,10 +97,11 @@ Roda assembly RISC-V no navegador e conta onde cada ciclo é gasto: cache, barra
 
 <br clear="both">
 <br>
-
-<a href="https://lucasrikelmi.dev/lab/cnefe/"><img src="imagens/brasil.webp" align="right" width="420" alt="Tela do projeto Censo em mapa"></a>
+<br>
 
 ### Censo em mapa
+
+<a href="https://lucasrikelmi.dev/lab/cnefe/"><img src="imagens/brasil.webp" align="right" width="440" alt="Tela do projeto Censo em mapa"></a>
 
 **111 milhões de linhas somadas**, com total igual ao que o IBGE publica.
 
@@ -112,10 +113,11 @@ Um pipeline agrupa o cadastro de endereços do Censo por município. O resultado
 
 <br clear="both">
 <br>
-
-<a href="https://lucasrikelmi.github.io/benigno-gestao-competencias/"><img src="imagens/benigno.webp" align="right" width="420" alt="Tela do projeto Benigno"></a>
+<br>
 
 ### Benigno
+
+<a href="https://lucasrikelmi.github.io/benigno-gestao-competencias/"><img src="imagens/benigno.webp" align="right" width="440" alt="Tela do projeto Benigno"></a>
 
 Acompanhamento semanal de humor e metas, com cinco perfis de acesso e uma camada única para falar com a API. Trabalho em equipe na PUC Goiás: a interface e parte da arquitetura são minhas.
 
@@ -125,10 +127,11 @@ Acompanhamento semanal de humor e metas, com cinco perfis de acesso e uma camada
 
 <br clear="both">
 <br>
-
-<a href="https://lucasrikelmi.dev/demo/nexo/index.html"><img src="imagens/nexo.webp" align="right" width="420" alt="Tela do projeto NEXO"></a>
+<br>
 
 ### NEXO
+
+<a href="https://lucasrikelmi.dev/demo/nexo/index.html"><img src="imagens/nexo.webp" align="right" width="440" alt="Tela do projeto NEXO"></a>
 
 Gestão de visitas de campo que lê CSV de milhões de linhas sem travar a aba e gera PDF em lote. A base fica cifrada no navegador com AES-256-GCM, e a chave sai da senha por Argon2id.
 
@@ -137,6 +140,7 @@ Gestão de visitas de campo que lê CSV de milhões de linhas sem travar a aba e
 <b><a href="https://lucasrikelmi.dev/demo/nexo/index.html"><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/abrir-escuro.svg"><img src="imagens/abrir-claro.svg" width="16" height="16" alt=""></picture> Abrir</a></b>
 
 <br clear="both">
+<br>
 <br>
 
 ## Com o que eu trabalho

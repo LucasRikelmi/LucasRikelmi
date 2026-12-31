@@ -5,8 +5,9 @@ Uso: python3 ferramentas/artes.py <pasta do repo lucasrikelmi.dev>
 Precisa de fonttools, brotli e chess. O GitHub não carrega fonte externa em SVG, então todo texto vira contorno.
 Cada arquivo sai em -claro e -escuro. As animações param com prefers-reduced-motion e mostram a posição final.
 """
-import json, pathlib, subprocess, sys, random
+import functools, json, pathlib, subprocess, sys, random
 import chess
+import tetris
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
@@ -478,167 +479,144 @@ def respostas():
 
 # ── stack: peças que caem e fecham as linhas ─────────────────────────────────
 GRUPOS = {"f": (SOL, TINTA), "b": (ROXO, PAPEL), "d": ("#1f6b52", PAPEL), "e": ("#ef7f3a", TINTA)}
-# três blocos de 4 fileiras; a última de cada um é a peça reta que cai em pé no vão da direita e faz as 4 sumirem
-BLOCOS = [
-    [("b", "java", "Java 17"), ("b", "springboot", "Spring Boot 3"), ("d", "postgres", "PostgreSQL"), ("f", "react", "React 19"), ("f", "ts", "TypeScript"), ("e", "docker", "Docker"), ("b", "python", "Python"),
-     ("b", "node", "Node.js"), ("e", "actions", "GitHub Actions"), ("f", "js", "JavaScript"), ("f", "angular", "Angular 22"), ("e", "azure", "Azure"), ("d", "duckdb", "DuckDB"), ("b", "csharp", "C#")],
-    [("d", "powerbi", "Power BI"), ("e", "playwright", "Playwright"), ("e", "junit", "JUnit 5"), ("f", "tailwind", "Tailwind CSS"), ("b", "hibernate", "Hibernate"), ("b", "security", "Spring Security"), ("d", "flyway", "Flyway"),
-     ("e", "vitest", "Vitest"), ("f", "vite", "Vite"), ("b", "dotnet", ".NET 10"), ("f", "shadcn", "shadcn/ui"), ("f", "query", "TanStack Query"), ("d", "parquet", "Parquet"), ("b", "jwt", "JWT")],
-    [("d", "leaflet", "Leaflet"), ("f", "canvas", "Canvas"), ("f", "html", "HTML e CSS"), ("e", "caixa", "Testcontainers"), ("b", "openapi", "OpenAPI"), ("d", "gaveta", "IndexedDB"), ("b", "cadeado", "AES-256-GCM"),
-     ("b", "chave", "Argon2id"), ("b", "riscv", "RISC-V"), ("b", "chip", "Assembly"), ("e", "janelas", "Windows Server"), ("d", "planilha", "Excel e VBA"), ("b", "mcp", "MCP"), ("d", "dax", "DAX")],
+FERRAMENTAS = [
+    ("b", "java", "Java 17"), ("b", "springboot", "Spring Boot 3"), ("d", "postgres", "PostgreSQL"), ("f", "react", "React 19"),
+    ("f", "ts", "TypeScript"), ("e", "docker", "Docker"), ("b", "python", "Python"), ("b", "node", "Node.js"),
+    ("e", "actions", "GitHub Actions"), ("f", "js", "JavaScript"), ("f", "angular", "Angular 22"), ("e", "azure", "Azure"),
+    ("d", "duckdb", "DuckDB"), ("b", "csharp", "C#"), ("d", "powerbi", "Power BI"), ("e", "playwright", "Playwright"),
+    ("e", "junit", "JUnit 5"), ("f", "tailwind", "Tailwind CSS"), ("b", "hibernate", "Hibernate"), ("b", "security", "Spring Security"),
+    ("d", "flyway", "Flyway"), ("e", "vitest", "Vitest"), ("f", "vite", "Vite"), ("b", "dotnet", ".NET 10"),
+    ("f", "shadcn", "shadcn/ui"), ("f", "query", "TanStack Query"), ("d", "parquet", "Parquet"), ("b", "jwt", "JWT"),
+    ("d", "leaflet", "Leaflet"), ("f", "canvas", "Canvas"), ("f", "html", "HTML e CSS"), ("e", "caixa", "Testcontainers"),
+    ("b", "openapi", "OpenAPI"), ("d", "gaveta", "IndexedDB"), ("b", "cadeado", "AES-256-GCM"), ("b", "chave", "Argon2id"),
+    ("b", "riscv", "RISC-V"), ("b", "chip", "Assembly"), ("e", "janelas", "Windows Server"), ("d", "planilha", "Excel e VBA"),
+    ("b", "mcp", "MCP"), ("d", "dax", "DAX"),
 ]
-FORMAS = {"I": ["####"], "O": ["##", "##"], "T": ["###", ".#."], "S": [".##", "##."], "Z": ["##.", ".##"], "L": ["#..", "###"], "J": ["..#", "###"]}
-CL, CA, COLS, FILAS = 89, 88, 14, 4  # largura e altura da casa, em pixels do desenho
+CL, CA, COLS, FILAS, PARADAS = 89, 88, 14, 8, 12  # largura e altura da casa; colunas; fileiras do quadro que anda e do parado
+SEMENTE = 66  # escolhida com ferramentas/sorteio.py, que compara centenas de partidas
 
 
-def giros():
-    """Toda forma em toda rotação, como casas (coluna, fileira) a partir da primeira casa da primeira fileira."""
-    vistos = {}
-    for nome, f in FORMAS.items():
-        c = [(x, y) for y, l in enumerate(f) for x, v in enumerate(l) if v == "#"]
-        for _ in range(4):
-            c = [(-y, x) for x, y in c]
-            my = min(y for _, y in c)
-            x0 = min(x for x, y in c if y == my)
-            vistos.setdefault(tuple(sorted((x - x0, y - my) for x, y in c)), nome)
-    return [(n, c) for c, n in vistos.items()]
+def medidas(casas, forma):
+    """Largura livre para o nome e se o símbolo fica ao lado dele."""
+    n = len(tetris.faixa(casas))
+    junto = forma == "I" and n == 4
+    return n * CL - (14 if n == 1 else 24) - (62 if junto else 0), junto
 
 
-def encaixe(sorte, tipos, tentativas):
-    """Cobre 13 x 4 com 13 peças, sem buraco."""
-    livre, pecas, passos = {(x, y) for x in range(COLS - 1) for y in range(FILAS)}, [], [0]
-
-    def tenta():
-        if not livre:
-            return True
-        passos[0] += 1
-        if passos[0] > tentativas:
-            return False
-        x, y = min(livre, key=lambda c: (c[1], c[0]))
-        ops = [(n, [(x + a, y + b) for a, b in c]) for n, c in tipos]
-        sorte.shuffle(ops)
-        for n, c in ops:
-            if livre.issuperset(c):
-                livre.difference_update(c)
-                pecas.append((n, c))
-                if tenta():
-                    return True
-                pecas.pop()
-                livre.update(c)
-        return False
-    return pecas if tenta() else None
+@functools.cache
+def largura(nome):
+    return contorno(nome, 42, 800, 70)[1]
 
 
-def queda(pecas, sorte):
-    """Ordem em que as peças podem cair: em cada coluna, a de baixo antes da de cima. None se duas se prendem."""
-    dono = {c: i for i, (_, cs) in enumerate(pecas) for c in cs}
-    antes = {i: {dono[x, y + 1] for x, y in cs if (x, y + 1) in dono} - {i} for i, (_, cs) in enumerate(pecas)}
-    ordem = []
-    while len(ordem) < len(pecas):
-        prontas = [i for i in antes if i not in ordem and antes[i] <= set(ordem)]
-        if not prontas:
-            return None
-        ordem.append(sorte.choice(prontas))
-    return ordem
+def cabe(nome, forma, casas):
+    return medidas(casas, forma)[0] >= largura(nome) * .88
 
 
-def faixa_nome(casas):
-    """Maior sequência de casas lado a lado na peça: onde vai o nome."""
-    return max(([(x + k, y) for k in range(n)] for x, y in casas for n in (4, 3, 2, 1) if all((x + k, y) in casas for k in range(n))), key=lambda f: (len(f), f[0][1]))
-
-
-def monta_bloco(nomes, semente):
-    sorte, tipos, melhor = random.Random(semente), giros(), None
-    larguras = {n[2]: contorno(n[2], 42, 800, 70)[1] for n in nomes}
-    fila = sorted(nomes[:-1], key=lambda n: -larguras[n[2]])
-    for _ in range(4000):
-        pecas = encaixe(sorte, tipos, 300)
-        ordem = pecas and queda(pecas, sorte)
-        if not ordem:
-            continue
-        cabe = sorted(range(len(pecas)), key=lambda i: -(len(faixa_nome(pecas[i][1])) * CL - (64 if pecas[i][0] == "I" else 0)))
-        if any(len(faixa_nome(pecas[i][1])) == 1 for i in cabe):
-            continue
-        tam = {}
-        for i, n in zip(cabe, fila):
-            espaco = len(faixa_nome(pecas[i][1])) * CL - 24 - (62 if pecas[i][0] == "I" else 0)
-            tam[i] = min(42, 42 * espaco / larguras[n[2]])
-        conta = [sum(p[0] == f for p in pecas) for f in FORMAS]
-        nota = min(tam.values()) * 2 + sum(min(c, 2) for c in conta) * 3 - max(conta) * 3
-        if melhor is None or nota > melhor[0]:
-            melhor = nota, pecas, ordem, {i: (n, tam[i]) for i, n in zip(cabe, fila)}
-    _, pecas, ordem, quem = melhor
-    out = [(pecas[i][0], pecas[i][1], *quem[i]) for i in ordem]
-    return out + [("I", [(COLS - 1, y) for y in range(FILAS)], nomes[-1], 42)]
-
-
-def desenha_peca(S, forma, casas, nome, corpo):
-    (g, s, txt), r = nome, 3
+def fatias(quem, forma, casas, alto):
+    """Desenho da peça em fatias {fileira: svg} e emendas {fileira de baixo: svg}: quando uma fileira some, a peça é cortada."""
+    (g, s, nome), r = quem, 3
     cor, ct = GRUPOS[g]
-    casas = set(casas)
-    d = ""
-    for x, y in sorted(casas):
-        d += f'<rect x="{x * CL + r}" y="{y * CA + r}" width="{CL - 2 * r}" height="{CA - 2 * r}" rx="9"/>'
-        if (x + 1, y) in casas:
-            d += f'<path d="M{x * CL + CL / 2} {y * CA + r}h{CL}v{CA - 2 * r}h-{CL}z"/>'
-        if (x, y + 1) in casas:
-            d += f'<path d="M{x * CL + r} {y * CA + CA / 2}h{CL - 2 * r}v{CA}h-{CL - 2 * r}z"/>'
-    if forma == "O":
-        x, y = max(casas)
-        d += f'<path d="M{x * CL - 9} {y * CA - 9}h18v18h-18z"/>'
-    faixa = faixa_nome(casas)
-    w = contorno(txt, corpo, 800, 70)[1]
-    (x0, y0), n = faixa[0], len(faixa)
-    meio = lambda y: y * CA + CA / 2
-    if forma == "I" and n == 4:
-        ix = x0 * CL + (n * CL - w - 62) / 2 + 24
-        tx = ix + 38 + w / 2
+    casas, topo = set(casas), lambda y: (alto - 1 - y) * CA
+    fundo, emenda = {}, {}
+    for y in {y for _, y in casas}:
+        xs = [x for x, b in casas if b == y]  # em toda peça, cada fileira é contínua
+        fundo[y] = f'<rect x="{min(xs) * CL + r}" y="{topo(y) + r}" width="{len(xs) * CL - 2 * r}" height="{CA - 2 * r}" rx="9" fill="{cor}"/>'
+        ac = [x for x in xs if (x, y + 1) in casas]
+        if ac:
+            emenda[y] = f'<path fill="{cor}" d="M{min(ac) * CL + r} {topo(y) - 13}h{len(ac) * CL - 2 * r}v26h-{len(ac) * CL - 2 * r}z"/>'
+    espaco, junto = medidas(casas, forma)
+    w, f = largura(nome), tetris.faixa(casas)
+    k = min(1, espaco / w)
+    (x0, y0), n = f[0], len(f)
+    tx = (x0 + n / 2) * CL
+    if junto:
+        ix, y1, tx = tx - w * k / 2 - 7, y0, tx + 31
+        ix = tx - w * k / 2 - 38
     else:
-        tx = x0 * CL + n * CL / 2
-        # símbolo na casa de fora da faixa do nome mais perto do centro da peça
-        fora = [c for c in casas if c not in faixa]
-        if forma == "O":
-            ix, y1 = tx, fora[0][1]
-        else:
-            ix, y1 = min(fora, key=lambda c: (abs(c[1] - y0), abs(c[0] * CL + CL / 2 - tx)))
-            ix = ix * CL + CL / 2
-    iy = meio(y0) if forma == "I" and n == 4 else meio(y1)
-    return (f'<g fill="{cor}">{d}</g><svg x="{ix - 24:.0f}" y="{iy - 24:.0f}" width="48" height="48" viewBox="{S[s][0]}" fill="{ct}" color="{ct}">{S[s][1]}</svg>'
-            + t(txt, corpo, tx, meio(y0) + corpo * .36, ct, peso=800, larg=70, a="m"))
+        fora = [c for c in casas if c not in f]
+        ix, y1 = min(fora, key=lambda c: (abs(c[1] - y0), abs((c[0] + .5) * CL - tx)))
+        ix = tx if forma == "O" else (ix + .5) * CL
+    fundo[y1] += f'<use href="#i{s}" x="{ix - 24:.0f}" y="{topo(y1) + CA / 2 - 24:.0f}" color="{ct}" fill="{ct}"/>'
+    fundo[y0] += f'<use href="#n{s}" transform="translate({tx:.0f} {topo(y0) + CA / 2 + 15 * k:.0f}) scale({k:.2f})" fill="{ct}"/>'
+    return fundo, emenda
 
 
 def stack():
-    """O bloco novo se monta sobre o anterior, deixando um vão na direita. A peça reta desce pelo vão, as 4 fileiras de baixo somem e o novo desce."""
     js = (SITE / "js/stack/simbolos.js").read_text().split("let folha")[0]
     S = json.loads(subprocess.check_output(["node", "-e", js + ";process.stdout.write(JSON.stringify(S))"]))
-    blocos = [monta_bloco(b, 7 + i) for i, b in enumerate(BLOCOS)]
-    M, W, H, X = len(blocos), 1280, FILAS * CA, (1280 - COLS * CL) / 2
-    CAI, PASSO_P = .5, .58
-    T = 13 * PASSO_P + 2.2  # tempo de cada bloco: 13 quedas, a reta, o brilho e a descida
-    total = M * T
+    quem, X, W = {n[2]: n for n in FERRAMENTAS}, (1280 - COLS * CL) / 2, 1280
+    defs = "<defs>" + "".join(f'<svg id="i{s}" width="48" height="48" viewBox="{S[s][0]}">{S[s][1]}</svg><path id="n{s}" d="{contorno(n, 42, 800, 70, a="m")[0]}"/>' for _, s, n in FERRAMENTAS) + "</defs>"
+
+    # quadro que anda: uma partida sorteada, com a hora em que cada peça cai e cada fileira some
+    jogo = tetris.partida(list(quem), cabe, COLS, FILAS, 2, SEMENTE)
+    CAI, hora, eventos, quedas = .42, .3, [], []
+    for *_, cs, somem in jogo:
+        quedas.append(hora)
+        if somem:
+            eventos.append((len(quedas) - 1, hora + CAI, somem))
+        hora += .95 if somem else .54
+    total = hora + .5
     pc = lambda s: f"{s / total * 100:.2f}%"
-    css = (f".k{{animation:k {total:.2f}s infinite}}@keyframes k{{0%,{pc(T - .25)}{{transform:none;opacity:1;animation-timing-function:cubic-bezier(.5,0,.9,.6)}}{pc(T)},{pc(2 * T - .35)}{{transform:translateY({H}px);opacity:1}}"
-           f"{pc(2 * T - .25)},{pc(total - .02)}{{transform:translateY({H}px);opacity:0}}100%{{transform:none;opacity:0}}}}"
-           f".b{{opacity:0;animation:b {total:.2f}s infinite}}@keyframes b{{0%,{pc(2 * T - .95)}{{opacity:0}}{pc(2 * T - .85)}{{opacity:.85}}{pc(2 * T - .7)}{{opacity:.1}}{pc(2 * T - .5)},{pc(2 * T - .3)}{{opacity:.95}}{pc(2 * T - .2)},100%{{opacity:0}}}}")
-    anim = parado = ""
+    # começa a mostrar perto do meio, com o quadro cheio e uma fileira prestes a sumir
+    casas_em = [0]
+    for *_, somem in jogo:
+        casas_em.append(casas_em[-1] + 4 - COLS * len(somem))
+    zero = quedas[max((e[0] for e in eventos if len(jogo) * .2 < e[0] < len(jogo) * .8), key=lambda i: casas_em[i])] - 1.5
+    classes, regras = {}, []
+
+    def caminho(i, y, corta=()):
+        """Classe com a vida de uma fatia: cai, desce quando algo some embaixo e some com a própria fileira."""
+        q, d, ini, visto = [], 0, quedas[i], None
+        alto = (FILAS + 1) * CA
+        q.append(f"0%,{pc(ini)}{{transform:translateY(-{alto}px);opacity:1;animation-timing-function:cubic-bezier(.45,.1,.9,.6)}}{pc(ini + CAI)}{{transform:none}}")
+        base = (0, 1) if zero > ini + CAI else (-alto, 1)
+        for j, t0, somem in eventos:
+            if j < i:
+                continue
+            if y in somem or any(c in somem for c in corta):
+                q.append(f"{pc(t0 + .3)}{{transform:translateY({d}px);opacity:1}}{pc(t0 + .36)},100%{{transform:translateY({d}px);opacity:0}}")
+                if t0 + .3 < zero:
+                    base = (d, 0)
+                break
+            n = sum(v < y for v in somem)
+            if n:
+                q.append(f"{pc(t0 + .38)}{{transform:translateY({d}px)}}{pc(t0 + .52)}{{transform:translateY({d + n * CA}px)}}")
+                d, y, corta = d + n * CA, y - n, [c - n for c in corta]
+                if t0 + .5 < zero:
+                    base = (d, 1)
+        k = "".join(q)
+        if k not in classes:
+            c = classes[k] = f"q{len(classes)}"
+            regras.append(f".{c}{{transform:translateY({base[0]}px);opacity:{base[1]};animation:{c} {total:.2f}s -{zero:.2f}s infinite}}@keyframes {c}{{{k}}}")
+        return classes[k]
+
+    baixo = cima = ""
+    for i, (nome, forma, cs, _) in enumerate(jogo):
+        fundo, emenda = fatias(quem[nome], forma, cs, FILAS)
+        for y, d in emenda.items():
+            baixo += f'<g class="{caminho(i, y, [y + 1])}">{d}</g>'
+        for y, d in fundo.items():
+            cima += f'<g class="{caminho(i, y)}">{d}</g>'
+    for n, (_, t0, somem) in enumerate(eventos):
+        for y in somem:
+            cima += f'<path class="f{n}" fill="#fff" d="M0 {(FILAS - 1 - y) * CA + 3}h{COLS * CL}v{CA - 6}H0z"/>'
+        regras.append(f".f{n}{{opacity:0;animation:f{n} {total:.2f}s -{zero:.2f}s infinite}}@keyframes f{n}{{0%,{pc(t0)}{{opacity:0}}{pc(t0 + .07)}{{opacity:.9}}{pc(t0 + .16)}{{opacity:.15}}{pc(t0 + .27)}{{opacity:.95}}{pc(t0 + .38)},100%{{opacity:0}}}}")
+
+    # quadro parado: todas de uma vez; as do alto caem quando ele abre
+    sorte, ordem, par = random.Random(SEMENTE), None, None
+    while not par:
+        ps = tetris.cobre([(x, y) for x in range(COLS) for y in range(PARADAS)], tetris.GIROS, sorte, 3000)
+        ordem = ps and tetris.ordem_de_queda(ps, sorte)
+        par = ordem and tetris.distribui(ps, list(quem), cabe, {}, sorte)
+    parado = ""
+    for j, i in enumerate(ordem):
+        fundo, emenda = fatias(quem[par[i]], *ps[i], PARADAS)
+        atraso = f' class="c" style="animation-delay:{(j - 24) * .07:.2f}s"' if j >= 24 else ""
+        parado += f'<g{atraso}>{"".join(emenda.values())}{"".join(fundo.values())}</g>'
     cresce = ".c{animation:c .5s cubic-bezier(.5,0,.9,.6) both}@keyframes c{from{transform:translateY(-1100px)}to{transform:none}}"
-    for k, bloco in enumerate(blocos):
-        hora = (1 - k) % M * T + .4  # o primeiro já está embaixo e o segundo começa a cair
-        grupo = fixo = ""
-        for j, (forma, casas, nome, corpo) in enumerate(bloco):
-            d, reta = desenha_peca(S, forma, casas, nome, corpo), j == len(bloco) - 1
-            ini = 2 * T - 1.55 if reta else j * PASSO_P
-            topo = (max(y for _, y in casas) + 1) * CA + (H if reta else 0) + 20
-            q = f"q{k}_{j}"
-            css += f".{q}{{animation:{q} {total:.2f}s infinite}}@keyframes {q}{{0%,{pc(ini)}{{transform:translateY(-{topo}px);animation-timing-function:cubic-bezier(.45,.1,.9,.6)}}{pc(ini + CAI)},100%{{transform:none}}}}"
-            grupo += f'<g class="{q}" style="animation-delay:-{hora:.2f}s">{d}</g>'
-            fixo += f'<g class="c" style="animation-delay:{(k - 1) * .75 + j * .055:.2f}s">{d}</g>' if k else d
-        css += f".k{k}{{animation-delay:-{hora:.2f}s;" + ("opacity:0" if k == 2 else f"transform:translateY({H if k == 0 else 0}px)") + "}"
-        anim += f'<g class="k k{k}">{grupo}<path class="b" style="animation-delay:-{hora:.2f}s" fill="#fff" d="M0 0h{COLS * CL}v{H}H0z"/></g>'
-        parado += f'<g transform="translate({X} {16 + (M - 1 - k) * H})">{fixo}</g>'
     for tema, c in TEMAS.items():
-        svg(f"stack-{tema}.svg", W, 2 * H + 32, f'<path fill="{c["fundo"]}" d="M0 0h{W}v{2 * H + 32}H0z"/><g transform="translate({X} 16)">{anim}</g>', "Stack de Lucas Rikelmi em peças que caem, se encaixam e somem quando as fileiras enchem", css)
-        svg(f"stack-completa-{tema}.svg", W, M * H + 32, f'<path fill="{c["fundo"]}" d="M0 0h{W}v{M * H + 32}H0z"/>{parado}', "Stack completa de Lucas Rikelmi em peças encaixadas", cresce)
+        for nome, corpo, css, filas in (("stack", baixo + cima, "".join(regras), FILAS), ("stack-completa", parado, cresce, PARADAS)):
+            svg(f"{nome}-{tema}.svg", W, filas * CA + 32, f'<path fill="{c["fundo"]}" d="M0 0h{W}v{filas * CA + 32}H0z"/>{defs}<g transform="translate({X} 16)">{corpo}</g>', "Stack de Lucas Rikelmi em peças que caem, se encaixam e somem quando a fileira enche", css)
         txt = "Parar e ver a stack completa"
         w = contorno(txt, 29, 700, 88)[1] + 96
         svg(f"ver-stack-{tema}.svg", round(w), 72, f'<rect width="{w:.0f}" height="72" rx="36" fill="{SOL}"/><path fill="{TINTA}" d="M30 23h9v26h-9zM46 23h9v26h-9z"/>' + t(txt, 29, 68, 46, TINTA, peso=700, larg=88), txt)
@@ -664,8 +642,9 @@ def botoes():
         svg(f"abrir-{tema}.svg", 24, 24, f'<g color="{c["texto"]}">' + tr.format("M7 17L17 7M8.500 7H17v8.500") + "</g>", "Abrir")
 
 
-abertura()
-navegavel()
-respostas()
-stack()
-botoes()
+if __name__ == "__main__":
+    abertura()
+    navegavel()
+    respostas()
+    stack()
+    botoes()
