@@ -66,6 +66,7 @@ Biblioteca no npm que transforma endereço brasileiro em latitude e longitude. O
 <b><a href="https://candeia.lucasrikelmi.dev/exemplo/"><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/abrir-escuro.svg"><img src="imagens/abrir-claro.svg" width="16" height="16" alt=""></picture> Abrir</a> &nbsp; <a href="https://github.com/LucasRikelmi/candeia"><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/github-escuro.svg"><img src="imagens/github-claro.svg" width="16" height="16" alt=""></picture> Código</a></b>
 
 <br clear="both">
+<br>
 
 <a href="https://locadora.lucasrikelmi.dev"><img src="imagens/locadora.webp" align="right" width="420" alt="Tela do projeto Locadora"></a>
 
@@ -80,6 +81,7 @@ Sistema de aluguel de carros com API em Spring Boot e telas em React, publicado 
 <b><a href="https://locadora.lucasrikelmi.dev"><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/abrir-escuro.svg"><img src="imagens/abrir-claro.svg" width="16" height="16" alt=""></picture> Abrir</a> &nbsp; <a href="https://github.com/LucasRikelmi/locadora"><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/github-escuro.svg"><img src="imagens/github-claro.svg" width="16" height="16" alt=""></picture> Código</a></b>
 
 <br clear="both">
+<br>
 
 <a href="https://simulador.lucasrikelmi.dev/"><img src="imagens/simulador.webp" align="right" width="420" alt="Tela do projeto Simulador RV32"></a>
 
@@ -94,6 +96,7 @@ Roda assembly RISC-V no navegador e conta onde cada ciclo é gasto: cache, barra
 <b><a href="https://simulador.lucasrikelmi.dev/"><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/abrir-escuro.svg"><img src="imagens/abrir-claro.svg" width="16" height="16" alt=""></picture> Abrir</a> &nbsp; <a href="https://github.com/LucasRikelmi/simulador-rv32"><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/github-escuro.svg"><img src="imagens/github-claro.svg" width="16" height="16" alt=""></picture> Código</a></b>
 
 <br clear="both">
+<br>
 
 <a href="https://lucasrikelmi.dev/lab/cnefe/"><img src="imagens/brasil.webp" align="right" width="420" alt="Tela do projeto Censo em mapa"></a>
 
@@ -108,6 +111,7 @@ Um pipeline agrupa o cadastro de endereços do Censo por município. O resultado
 <b><a href="https://lucasrikelmi.dev/lab/cnefe/"><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/abrir-escuro.svg"><img src="imagens/abrir-claro.svg" width="16" height="16" alt=""></picture> Abrir</a></b>
 
 <br clear="both">
+<br>
 
 <a href="https://lucasrikelmi.github.io/benigno-gestao-competencias/"><img src="imagens/benigno.webp" align="right" width="420" alt="Tela do projeto Benigno"></a>
 
@@ -120,6 +124,7 @@ Acompanhamento semanal de humor e metas, com cinco perfis de acesso e uma camada
 <b><a href="https://lucasrikelmi.github.io/benigno-gestao-competencias/"><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/abrir-escuro.svg"><img src="imagens/abrir-claro.svg" width="16" height="16" alt=""></picture> Abrir</a> &nbsp; <a href="https://github.com/LucasRikelmi/benigno-gestao-competencias"><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/github-escuro.svg"><img src="imagens/github-claro.svg" width="16" height="16" alt=""></picture> Código</a></b>
 
 <br clear="both">
+<br>
 
 <a href="https://lucasrikelmi.dev/demo/nexo/index.html"><img src="imagens/nexo.webp" align="right" width="420" alt="Tela do projeto NEXO"></a>
 
@@ -132,22 +137,21 @@ Gestão de visitas de campo que lê CSV de milhões de linhas sem travar a aba e
 <b><a href="https://lucasrikelmi.dev/demo/nexo/index.html"><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/abrir-escuro.svg"><img src="imagens/abrir-claro.svg" width="16" height="16" alt=""></picture> Abrir</a></b>
 
 <br clear="both">
-
-## Com o que eu trabalho
-
-<details name="stack" open>
-<summary><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/ver-tetris-escuro.svg"><img src="imagens/ver-tetris-claro.svg" height="42" alt="Ver as peças caindo"></picture></summary>
 <br>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="imagens/stack-escuro.svg"><img src="imagens/stack-claro.svg" width="100%" alt="Ferramentas da stack em peças que caem; cada linha completa some e dá lugar a outra. A lista em texto está logo abaixo"></picture>
+<details name="stack" open>
+<summary><h2>Com o que eu trabalho</h2></summary>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="imagens/stack-escuro.svg"><img src="imagens/stack-claro.svg" width="100%" alt="Ferramentas da stack em peças que caem, se encaixam e somem quando as fileiras enchem. A lista em texto está logo abaixo"></picture>
 
 </details>
 
 <details name="stack">
-<summary><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/ver-stack-escuro.svg"><img src="imagens/ver-stack-claro.svg" height="42" alt="Ver a stack completa, parada"></picture></summary>
-<br>
+<summary><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/ver-stack-escuro.svg"><img src="imagens/ver-stack-claro.svg" height="42" alt="Parar e ver a stack completa"></picture></summary>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="imagens/stack-completa-escuro.svg"><img src="imagens/stack-completa-claro.svg" width="100%" alt="Todas as ferramentas em peças encaixadas; a lista em texto, com o projeto de cada uma, está logo abaixo"></picture>
+
+*Para as peças voltarem a cair, clique no título "Com o que eu trabalho".*
 
 </details>
 

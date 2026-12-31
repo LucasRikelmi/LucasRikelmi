@@ -47,7 +47,7 @@ blocos = []
 for k, nome, numero, texto, com, demo, cod in PROJETOS:
     ic = lambda n: fig(n, "", 'width="16" height="16"')
     ls = f'<a href="{demo}">{ic("abrir")} Abrir</a>' + (f' &nbsp; <a href="{cod}">{ic("github")} Código</a>' if cod else "")
-    blocos.append(f'<a href="{demo}"><img src="imagens/{k}.webp" align="right" width="420" alt="Tela do projeto {nome}"></a>\n\n### {nome}\n\n{numero}{texto}\n\n<i>{com}</i>\n\n<b>{ls}</b>\n\n<br clear="both">')
+    blocos.append(f'<a href="{demo}"><img src="imagens/{k}.webp" align="right" width="420" alt="Tela do projeto {nome}"></a>\n\n### {nome}\n\n{numero}{texto}\n\n<i>{com}</i>\n\n<b>{ls}</b>\n\n<br clear="both">\n<br>')
 
 CAPA = ('<picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="imagens/abertura-celular-escuro.svg"><source media="(max-width: 600px)" srcset="imagens/abertura-celular-claro.svg">'
         '<source media="(prefers-color-scheme: dark)" srcset="imagens/abertura-escuro.svg"><img src="imagens/abertura-claro.svg" width="100%" '
@@ -79,21 +79,19 @@ A partida lá em cima é a última do desempate do Mundial de 2016. Ela para aqu
 
 {(chr(10) * 2).join(blocos)}
 
-## Com o que eu trabalho
-
 <details name="stack" open>
-<summary>{fig("ver-tetris", "Ver as peças caindo", 'height="42"')}</summary>
-<br>
+<summary><h2>Com o que eu trabalho</h2></summary>
 
-{fig("stack", "Ferramentas da stack em peças que caem; cada linha completa some e dá lugar a outra. A lista em texto está logo abaixo", 'width="100%"')}
+{fig("stack", "Ferramentas da stack em peças que caem, se encaixam e somem quando as fileiras enchem. A lista em texto está logo abaixo", 'width="100%"')}
 
 </details>
 
 <details name="stack">
-<summary>{fig("ver-stack", "Ver a stack completa, parada", 'height="42"')}</summary>
-<br>
+<summary>{fig("ver-stack", "Parar e ver a stack completa", 'height="42"')}</summary>
 
 {fig("stack-completa", "Todas as ferramentas em peças encaixadas; a lista em texto, com o projeto de cada uma, está logo abaixo", 'width="100%"')}
+
+*Para as peças voltarem a cair, clique no título "Com o que eu trabalho".*
 
 </details>
 
