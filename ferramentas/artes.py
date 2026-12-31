@@ -42,6 +42,26 @@ def t(s, tam, x, y, cor, **k):
     return f'<path fill="{cor}" d="{contorno(s, tam, x=x, y=y, **k)[0]}"/>'
 
 
+class Letras:
+    """Texto por <use>: cada letra é desenhada uma vez no arquivo. Para o que se repete a cada lance."""
+    def __init__(self):
+        self.ids = {}
+
+    def __call__(self, s, tam, x, y, cor, peso=900, larg=62):
+        o = ""
+        for c in s:
+            k = (c, tam, peso, larg)
+            d, w = contorno(c, tam, peso, larg)
+            if d:
+                n = self.ids.setdefault(k, (len(self.ids), d))[0]
+                o += f'<use href="#g{n}" x="{x:.1f}" y="{y}"/>'
+            x += w
+        return f'<g fill="{cor}">{o}</g>'
+
+    def defs(self):
+        return "<defs>" + "".join(f'<path id="g{n}" d="{d}"/>' for n, d in self.ids.values()) + "</defs>"
+
+
 PARADO = "@media(prefers-reduced-motion:reduce){*{animation:none!important}}"
 
 
@@ -57,18 +77,17 @@ PECAS = {
     "p": '<circle cx="50" cy="35" r="14"/><path d="M42 47h16l7 27H35zM27 74h46v13H27z"/>',
     "r": '<path d="M29 16h11v10h6V16h8v10h6V16h11v23H29zM35 39h30l3 34H32zM25 73h50v14H25z"/>',
     "b": '<circle cx="50" cy="15" r="6"/><path d="M50 20c15 11 20 25 13 38H37c-7-13-2-27 13-38zM39 58h22l5 16H34zM26 74h48v13H26z"/><path d="M50 30v15M43 37h14" fill="none"/>',
+    "n": '<path d="M36 73c0-14 13-18 14-29-6 5-13 5-17 11l-9-2c-4-5-2-10 2-15l13-17 1-10 9 7c20 3 28 24 25 55zM26 74h50v13H26z"/><circle cx="43" cy="30" r="1.5"/>',
     "q": '<path d="M20 26l15 18 5-27 10 25 10-25 5 27 15-18-10 48H30zM26 74h48v13H26z"/><circle cx="20" cy="23" r="5"/><circle cx="40" cy="14" r="5"/><circle cx="60" cy="14" r="5"/><circle cx="80" cy="23" r="5"/>',
     "k": '<path d="M46 8h8v8h8v8h-8v10h-8V24h-8v-8h8zM50 34c14-10 34-2 27 17-3 9-9 15-11 23H34c-2-8-8-14-11-23-7-19 13-27 27-17zM26 74h48v13H26z"/>',
 }
-PARTIDA = ("e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 f3 e5 Nb3 Be7 c4 a5 Be3 a4 Nc1 O-O Nc3 Qa5 Qd2 Na6 Be2 Nc5 O-O Bd7 Rb1 Rfc8 b4 axb3 axb3 "
-           "Qd8 Nd3 Ne6 Nb4 Bc6 Rfd1 h5 Bf1 h4 Qf2 Nd7 g3 Ra3 Bh3 Rca8 Nc2 R3a6 Nb4 Ra5 Nc2 b6 Rd2 Qc7 Rbd1 Bf8 gxh4 Nf4 Bxf4 exf4 "
-           "Bxd7 Qxd7 Nb4 Ra3 Nxc6 Qxc6 Nb5 Rxb3 Nd4 Qxc4 Nxb3 Qxb3 Qe2 Be7 Kg2 Qe6 h5 Ra3 Rd3 Ra2 R3d2 Ra3 Rd3 Ra7 Rd5 Rc7 Qd2 Qf6 "
-           "Rf5 Qh4 Rc1 Ra7 Qxf4 Ra2+ Kh1").split()
+DADOS = json.loads(pathlib.Path(__file__).with_name("partida.json").read_text())["lances"]
+SANS = [x["san"] for x in DADOS]
 
 
-def antes_do_fim():
+def posicao(n):
     b = chess.Board()
-    for m in PARTIDA:
+    for m in SANS[:n]:
         b.push_san(m)
     return b
 
@@ -77,7 +96,7 @@ def xy(c, L):
     return chess.square_file(c) * L, (7 - chess.square_rank(c)) * L
 
 
-def tabuleiro(b0, lances, L, tema, k, passo=1.4, pausa=6.0, inicio=.8, seta=None):
+def tabuleiro(b0, lances, L, tema, k, passo=1.4, pausa=6.0, inicio=.8, anda=.55):
     """Desenha a posição final e anima as peças desde b0. Devolve (corpo, css)."""
     c = TEMAS[tema]
     b, onde, sumiu, mov = b0.copy(), {}, {}, {}
@@ -89,8 +108,15 @@ def tabuleiro(b0, lances, L, tema, k, passo=1.4, pausa=6.0, inicio=.8, seta=None
         m = b.parse_san(san)
         lista.append(m)
         ini = inicio + i * passo
-        if m.to_square in onde:
-            sumiu[onde[m.to_square]] = ini + .45
+        alvo = m.to_square if not b.is_en_passant(m) else chess.square(chess.square_file(m.to_square), chess.square_rank(m.from_square))
+        if alvo in onde:
+            sumiu[onde.pop(alvo)] = ini + anda * .8
+        if b.is_castling(m):
+            y = chess.square_rank(m.to_square)
+            de, pa = ((7, 5) if b.is_kingside_castling(m) else (0, 3))
+            r = onde.pop(chess.square(de, y))
+            onde[chess.square(pa, y)] = r
+            mov[r][1].append((ini, chess.square(pa, y)))
         n = onde.pop(m.from_square)
         onde[m.to_square] = n
         mov[n][1].append((ini, m.to_square))
@@ -100,12 +126,12 @@ def tabuleiro(b0, lances, L, tema, k, passo=1.4, pausa=6.0, inicio=.8, seta=None
     o = f'<path fill="{c["borda"]}" d="M-7-7h{8 * L + 14}v{8 * L + 14}h-{8 * L + 14}z"/><path fill="{c["casa1"]}" d="M0 0h{8 * L}v{8 * L}H0z"/><path fill="{c["casa2"]}" d="'
     o += "".join(f"M{x * L} {y * L}h{L}v{L}h-{L}z" for y in range(8) for x in range(8) if (x + y) % 2) + '"/>'
     css = ""
-    if lista:  # casas do último lance
-        for s in (lista[-1].from_square, lista[-1].to_square):
-            x, y = xy(s, L)
-            o += f'<path class="{k}u" fill="{SOL}" fill-opacity=".75" d="M{x} {y}h{L}v{L}h-{L}z"/>'
-        z = inicio + (len(lista) - 1) * passo
-        css += f".{k}u{{animation:{k}u {total}s infinite}}@keyframes {k}u{{0%,{pc(z)}{{opacity:0}}{pc(z + .1)},100%{{opacity:1}}}}"
+    if lista:  # casas de origem e destino do lance do momento
+        for v, casa in (("o", "from_square"), ("d", "to_square")):
+            fx, fy = xy(getattr(lista[-1], casa), L)
+            q = "".join(f"{pc(inicio + i * passo)}{{transform:translate({xy(getattr(m, casa), L)[0] - fx}px,{xy(getattr(m, casa), L)[1] - fy}px)}}" for i, m in enumerate(lista))
+            o += f'<path class="{k}{v}" fill="{SOL}" fill-opacity=".7" d="M{fx} {fy}h{L}v{L}h-{L}z"/>'
+            css += f".{k}{v}{{animation:{k}{v} {total:.2f}s step-end infinite}}@keyframes {k}{v}{{0%{{transform:translate(-2000px,0)}}{q}}}"
     for n, (p, cam) in sorted(mov.items(), key=lambda v: len(v[1][1])):
         fx, fy = xy(cam[-1][1], L)
         cls = ""
@@ -114,36 +140,121 @@ def tabuleiro(b0, lances, L, tema, k, passo=1.4, pausa=6.0, inicio=.8, seta=None
             for ini, s in cam[1:]:
                 x0, y0 = xy(ant, L)
                 x1, y1 = xy(s, L)
-                q += [f"{pc(ini)}{{transform:translate({x0 - fx}px,{y0 - fy}px)}}", f"{pc(ini + .55)}{{transform:translate({x1 - fx}px,{y1 - fy}px)}}"]
+                q += [f"{pc(ini)}{{transform:translate({x0 - fx}px,{y0 - fy}px)}}", f"{pc(ini + anda)}{{transform:translate({x1 - fx}px,{y1 - fy}px)}}"]
                 ant = s
             x0, y0 = xy(cam[0][1], L)
-            css += f".{k}{n}{{animation:{k}{n} {total}s ease-in-out infinite}}@keyframes {k}{n}{{0%{{transform:translate({x0 - fx}px,{y0 - fy}px)}}{''.join(q)}}}"
+            css += f".{k}{n}{{animation:{k}{n} {total:.2f}s ease-in-out infinite}}@keyframes {k}{n}{{0%{{transform:translate({x0 - fx}px,{y0 - fy}px)}}{''.join(q)}}}"
             cls = f' class="{k}{n}"'
         some = ""
         if n in sumiu:
-            css += f".{k}s{n}{{opacity:0;animation:{k}s{n} {total}s infinite}}@keyframes {k}s{n}{{0%,{pc(sumiu[n])}{{opacity:1}}{pc(sumiu[n] + .1)},100%{{opacity:0}}}}"
+            css += f".{k}s{n}{{opacity:0;animation:{k}s{n} {total:.2f}s infinite}}@keyframes {k}s{n}{{0%,{pc(sumiu[n])}{{opacity:1}}{pc(sumiu[n] + .1)},100%{{opacity:0}}}}"
             some = f' class="{k}s{n}"'
         cor = f'fill="{PAPEL}" stroke="{TINTA}"' if p.color else f'fill="{TINTA}" stroke="#efe9fd"'
         o += f'<g{some}><g{cls}><g transform="translate({fx} {fy}) scale({L / 100})" {cor} stroke-width="4" stroke-linejoin="round" stroke-linecap="round">{PECAS[p.symbol().lower()]}</g></g></g>'
     return o, css, b
 
 
+TIPOS = {"abertura": ("#8a6f4d", PAPEL, None), "bom": ("#4f8f6b", PAPEL, None), "melhor": ("#1f6b52", PAPEL, None), "único": ("#1a62c6", PAPEL, "!"),
+         "imprecisão": (SOL, TINTA, "?!"), "erro": ("#ef7f3a", TINTA, "?"), "erro grave": ("#c42f3d", PAPEL, "??"), "brilhante": ("#0f8f9c", PAPEL, "!!")}
+PT = str.maketrans("KQRBN", "RDTBC")
+PASSO, INICIO, PAUSA = .85, 1.0, 10.0
+
+
 def abertura():
-    b0 = antes_do_fim()
+    """A partida inteira até o lance 49. O 50 fica para o jogo logo abaixo."""
+    N, b0 = 98, chess.Board()
+    total = INICIO + N * PASSO + PAUSA
+    fim = f"{(INICIO + N * PASSO) / total * 100:.3f}%"
+    ini = f"{INICIO / total * 100:.3f}%"
+
+    # tira: uma linha por lance, andando em degraus dentro de uma janela. Uma animação no lugar de cem
+    def tira(k, x, y, w, h, linhas):
+        q = "".join(f'<g transform="translate(0 {i * h})">{l}</g>' for i, l in enumerate(linhas))
+        css = (f".{k}{{transform:translateY(-{N * h}px);animation:{k} {total:.2f}s infinite}}@keyframes {k}{{0%{{transform:none;animation-timing-function:step-end}}"
+               f"{ini}{{transform:translateY(-{h}px);animation-timing-function:steps({N - 1},end)}}{(INICIO + (N - 1) * PASSO) / total * 100:.3f}%,100%{{transform:translateY(-{N * h}px)}}}}")
+        return f'<svg x="{x}" y="{y}" width="{w}" height="{h}" viewBox="0 0 {w} {h}"><g class="{k}">{q}</g></svg>', css
+
+    letras = Letras()
+    larg = lambda txt, *f: sum(contorno(ch, *f)[1] for ch in txt)
+    chance = lambda x: max(.03, min(.97, 1 / (1 + 2.718281828 ** (-.00368208 * max(-1500, min(1500, x["cp"]))))))
+
+    def hora(seg, vez, urgente):
+        s = f"{seg // 60}:{seg % 60:02}"
+        return (f'<rect width="112" height="44" rx="6" fill="{("#c42f3d" if urgente else SOL) if vez else "#3a3054"}"/>'
+                + letras(s, 32, 104 - larg(s, 32, 800, 88), 33, TINTA if vez and not urgente else PAPEL, 800, 88))
+
+    def lado(cor):  # relógio aceso é o de quem vai jogar
+        return [hora((DADOS[i - 1]["relogio"] if i else [1500, 1500])[cor], i % 2 == cor, (DADOS[i - 1]["relogio"][cor] if i else 1500) < 60) for i in range(N + 1)]
+
+    def painel(c, tam):
+        out = [letras("Posição inicial", tam, 0, tam, c["texto"], larg=75)]
+        for i, x in enumerate(DADOS[:N]):
+            fundo, letra, _ = TIPOS[x["tipo"]]
+            san = f"{i // 2 + 1}.{'' if i % 2 == 0 else '..'} {x['san'].translate(PT) if x['san'][0] != 'O' else x['san'].replace('O', '0')}"
+            w = larg(x["tipo"], 27, 800, 88)
+            av = f"mate em {abs(x['mate'])}" if x["mate"] is not None else f"{x['cp'] / 100:+.1f}".replace(".", ",").replace("-", "−")
+            out.append(letras(san, tam, 0, tam, c["texto"], larg=75) + f'<rect y="{tam + 16}" width="{w + 32:.0f}" height="42" rx="6" fill="{fundo}"/>'
+                       + letras(x["tipo"], 27, 16, tam + 46, letra, 800, 88) + letras(av, 27, w + 52, tam + 46, c["fraco"], peso=700, larg=88))
+        return out
+
     for tema, c in TEMAS.items():
-        o, css, fim = tabuleiro(b0, ["Qf2", "Rc8+", "Kh7"], 58, tema, "a", passo=1.5, pausa=9)
-        assert fim.fen().split()[0] == "2R5/4bppk/1p1p4/5R1P/4PQ2/5P2/r4q1P/7K", fim.fen()
-        corpo = (f'<path fill="{c["fundo"]}" d="M0 0h1280v560H0z"/><g transform="translate(768 48)">{o}</g>'
-                 + t("Lucas", 178, 56, 188, c["texto"]) + t("Rikelmi", 178, 56, 342, c["texto"])
-                 + t("Software que resolve operação.", 41, 60, 414, c["texto"], peso=700, larg=88)
-                 + t("Aparecida de Goiânia, GO", 28, 60, 462, c["fraco"], peso=500, larg=100))
-        svg(f"abertura-{tema}.svg", 1280, 560, corpo, "Lucas Rikelmi. Software que resolve operação. Ao lado, o fim de uma partida de xadrez.", css)
+        for forma in ("", "-celular"):
+            L = 62 if not forma else 72
+            letras.ids.clear()
+            o, css, fim_b = tabuleiro(b0, SANS[:N], L, tema, "a", passo=PASSO, pausa=PAUSA, inicio=INICIO, anda=.4)
+            assert fim_b.board_fen() == posicao(N).board_fen()
+            total_t = INICIO + N * PASSO + PAUSA
+            assert abs(total_t - total) < 1e-9
+            T8 = 8 * L
+            # selos sobre a casa de destino
+            for i, x in enumerate(DADOS[:N]):
+                fundo, letra, marca = TIPOS[x["tipo"]]
+                if marca and x["tipo"] != "único":
+                    px, py = xy(posicao(i).parse_san(x["san"]).to_square, L)
+                    a, z = (INICIO + i * PASSO + .35) / total * 100, (INICIO + (i + 1) * PASSO) / total * 100
+                    px, py = min(px + L - 6, T8 - 16), max(py + 6, 16)
+                    css += f".s{i}{{opacity:0;animation:s{i} {total:.2f}s step-end infinite}}@keyframes s{i}{{0%{{opacity:0}}{a:.3f}%{{opacity:1}}{z:.3f}%,100%{{opacity:0}}}}"
+                    o += f'<g class="s{i}"><circle cx="{px}" cy="{py}" r="17" fill="{fundo}" stroke="{TINTA}" stroke-width="2.5"/>' + t(marca, 22, px, py + 8, letra, a="m") + "</g>"
+            # barra de avaliação
+            pts = [.5] + [chance(x) for x in DADOS[:N]]
+            css += f".bar{{transform:scaleY({pts[-1]:.3f});animation:bar {total:.2f}s infinite}}@keyframes bar{{" + "".join(
+                f"{(INICIO + (i - 1) * PASSO) / total * 100 if i else 0:.2f}%{{transform:scaleY({p:.3f})}}" for i, p in enumerate(pts)) + "}"
+            barra = f'<path fill="{TINTA}" d="M-34-7h16v{T8 + 14}h-16z"/><g transform="translate(-34 {T8 + 7}) scale(1 -1)"><path class="bar" fill="{PAPEL}" d="M0 0h16v{T8 + 14}H0z"/></g><path fill="none" stroke="{TINTA}" stroke-width="2" d="M-34-7h16v{T8 + 14}h-16z"/>'
+            # jogadores
+            faixa = T8 + 41
+            kp, c1 = tira("rp", faixa - 34 - 112, -67, 112, 44, lado(1))
+            kb, c2 = tira("rb", faixa - 34 - 112, T8 + 21, 112, 44, lado(0))
+            css += c1 + c2
+            def caixa(y, nome, cor):
+                return (f'<rect x="-34" y="{y - 4}" width="{faixa}" height="52" rx="8" fill="#241a3d"/><rect x="-22" y="{y + 9}" width="26" height="26" rx="4" fill="{cor}" stroke="#b7a0f2" stroke-width="2"/>'
+                        + t(nome, 29, 18, y + 32, PAPEL, peso=700, larg=88))
+            jogo = (barra + o + caixa(-67, "Sergey Karjakin", TINTA) + caixa(T8 + 21, "Magnus Carlsen", PAPEL) + kp + kb)
+            # gráfico da avaliação, com o cursor no lance atual
+            gw, gh = (600, 84) if not forma else (610, 84)
+            linha = " ".join(f"{i * gw / N:.1f},{gh - p * gh:.1f}" for i, p in enumerate(pts))
+            css += f".cur{{transform:translateX({gw}px);animation:cur {total:.2f}s linear infinite}}@keyframes cur{{0%,{ini}{{transform:none}}{fim},100%{{transform:translateX({gw}px)}}}}"
+            graf = (f'<path fill="{TINTA}" d="M0 0h{gw}v{gh}H0z"/><path fill="{PAPEL}" d="M0 {gh}L{linha} {gw},{gh}z"/><path stroke="#7a5cc9" stroke-width="2" stroke-dasharray="5 5" d="M0 {gh / 2}h{gw}"/>'
+                    f'<path class="cur" fill="{SOL}" d="M-2 -5h4v{gh + 10}h-4z"/>')
+            if not forma:
+                p, c3 = tira("lan", 60, 372, 600, 124, painel(c, 54))
+                corpo = (t("Lucas", 150, 56, 158, c["texto"]) + t("Rikelmi", 150, 56, 286, c["texto"]) + t("Software que resolve operação.", 37, 60, 338, c["texto"], peso=700, larg=88)
+                         + p + t("Defesa Siciliana, variante Prins", 25, 60, 532, c["fraco"], peso=600, larg=95) + f'<g transform="translate(60 552)">{graf}</g>'
+                         + f'<g transform="translate(754 96)">{jogo}</g>')
+                w, h = 1280, 688
+            else:
+                p, c3 = tira("lan", 32, 920, 600, 124, painel(c, 54))
+                corpo = (t("Lucas Rikelmi", 112, 30, 114, c["texto"]) + t("Software que resolve operação.", 37, 32, 172, c["texto"], peso=700, larg=88)
+                         + f'<g transform="translate(56 272)">{jogo}</g>' + p + t("Defesa Siciliana, variante Prins", 28, 32, 1080, c["fraco"], peso=600, larg=95) + f'<g transform="translate(20 1104)">{graf}</g>')
+                w, h = 650, 1212
+            css += c3
+            svg(f"abertura{forma}-{tema}.svg", w, h, f'<path fill="{c["fundo"]}" d="M0 0h{w}v{h}H0z"/>' + letras.defs() + corpo, "Lucas Rikelmi. Software que resolve operação. Carlsen contra Karjakin, 2016, lance a lance.", css)
 
 
 def respostas():
-    b = antes_do_fim()
-    for m in ("Qf2", "Rc8+", "Kh7"):
-        b.push_san(m)
+    b = posicao(98)
+    for tema, c in TEMAS.items():
+        o, *_ = tabuleiro(b, [], 50, tema, "p")
+        svg(f"posicao-{tema}.svg", 440, 440, f'<path fill="{c["fundo"]}" d="M0 0h440v440H0z"/><g transform="translate(20 20)">{o}</g>', "Posição antes do lance 50 das brancas")
     finais = {"dama-h6": [(["Qh6+", "Kxh6", "Rh8#"], "Se o rei captura"), (["Qh6+", "gxh6", "Rxf7#"], "Se o peão captura")],
               "torre-f7": [(["Rxf7", "Qg2#"], "Pretas dão mate")], "dama-d6": [(["Qxd6", "Qg2#"], "Pretas dão mate")]}
     for nome, linhas in finais.items():
@@ -193,7 +304,7 @@ def stack():
             cor, ct = GRUPOS[g]
             y, ini = 20 + i * H, .3 + n * .3
             a, b = ini / total * 100, (ini + .5) / total * 100
-            css += f".q{n}{{animation:q{n} {total}s cubic-bezier(.5,0,.9,.6) infinite}}@keyframes q{n}{{0%,{a:.1f}%{{transform:translateY(-{y + H}px)}}{b:.1f}%,97%{{transform:none;opacity:1}}100%{{transform:none;opacity:0}}}}"
+            css += f".q{n}{{animation:q{n} {total:.2f}s cubic-bezier(.5,0,.9,.6) infinite}}@keyframes q{n}{{0%,{a:.1f}%{{transform:translateY(-{y + H}px)}}{b:.1f}%,97%{{transform:none;opacity:1}}100%{{transform:none;opacity:0}}}}"
             tx = px + (pl - larg[LINHAS[i].index((g, s, nome))]) / 2 + 24
             pecas += (f'<g class="q{n}"><rect x="{px:.0f}" y="{y}" width="{pl:.0f}" height="{H - G}" rx="7" fill="{cor}"/>'
                       f'<svg x="{tx:.0f}" y="{y + 19}" width="48" height="48" viewBox="{S[s][0]}" fill="{ct}" color="{ct}">{S[s][1]}</svg>'

@@ -14,7 +14,7 @@ botoes = "\n".join(f'<a href="{u}">{fig("link-" + k, alt, 'height="42"')}</a>' f
 
 LANCES = [
     ("torre-f7", "Torre captura em f7", 'width="460"', "**Não deu tempo.** A torre ameaça, mas é a vez das pretas: dama em g2, apoiada pela torre em a2, e acabou."),
-    ("dama-h6", "Dama em h6, entregando a dama", 'width="100%"', "**É esse.** Carlsen entregou a dama e Karjakin abandonou: qualquer captura leva mate no lance seguinte. Foi o último lance do Mundial de 2016, em Nova York."),
+    ("dama-h6", "Dama em h6, entregando a dama", 'width="100%"', "**Brilhante, é esse.** Carlsen entregou a dama e Karjakin abandonou: qualquer captura leva mate no lance seguinte. Ele tinha 1min42s no relógio, e Karjakin, 15 segundos."),
     ("dama-d6", "Dama captura em d6", 'width="460"', "**Um peão a mais e um título a menos.** As pretas respondem com dama em g2, mate."),
 ]
 jogo = "\n\n".join(
@@ -41,17 +41,25 @@ for k, nome, texto, com, demo, cod in PROJETOS:
     ls = f'<a href="{demo}">{ic("abrir")} Abrir</a>' + (f' &nbsp; <a href="{cod}">{ic("github")} Código</a>' if cod else "")
     blocos.append(f'<a href="{demo}"><img src="imagens/{k}.webp" align="right" width="350" alt="Tela do projeto {nome}"></a>\n\n### {nome}\n\n{texto}\n\n<i>{com}</i>\n\n<b>{ls}</b>\n\n<br clear="both">')
 
-print(f"""{fig("abertura", "Lucas Rikelmi. Software que resolve operação. Aparecida de Goiânia, GO. Ao lado, um tabuleiro anima o fim de uma partida de xadrez.", 'width="100%"')}
+CAPA = ('<picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="imagens/abertura-celular-escuro.svg"><source media="(max-width: 600px)" srcset="imagens/abertura-celular-claro.svg">'
+        '<source media="(prefers-color-scheme: dark)" srcset="imagens/abertura-escuro.svg"><img src="imagens/abertura-claro.svg" width="100%" '
+        'alt="Lucas Rikelmi. Software que resolve operação. Um tabuleiro repete Carlsen contra Karjakin, Mundial de 2016, lance a lance, com os relógios e a avaliação de cada lance."></picture>')
+
+print(f"""{CAPA}
 
 {botoes}
 
-Estudo Ciência da Computação na PUC Goiás e procuro estágio em desenvolvimento ou dados, remoto ou em Goiânia e região.
+Moro em Aparecida de Goiânia, estudo Ciência da Computação na PUC Goiás e procuro estágio em desenvolvimento ou dados, remoto ou em Goiânia e região.
 
 ## Um lance vale o título mundial
 
-Mundial de 2016, última partida do desempate: Carlsen contra Karjakin. As brancas jogam, e as pretas ameaçam mate no próximo lance. **O que você faz no lugar do Carlsen?** Clique em um lance para ver no tabuleiro.
+A partida lá em cima é a última do desempate do Mundial de 2016. Ela para aqui, no lance 50: as brancas jogam, e as pretas ameaçam mate no próximo lance. **O que você faz no lugar do Carlsen?** Clique em um lance para ver no tabuleiro.
+
+{fig("posicao", "Brancas: rei h1, dama f4, torres c8 e f5, peões e4, f3, h2 e h5. Pretas: rei h7, dama f2, torre a2, bispo e7, peões b6, d6, f7 e g7. Brancas jogam.", 'width="340"')}
 
 {jogo}
+
+<sub>Lances e tempo gasto em cada um: [ChessBase](https://en.chessbase.com/post/newsblog-wcc-carlsen-karjakin-2016-11-30-en). Avaliação: Stockfish 16, com os cortes de imprecisão, erro e erro grave do Lichess.</sub>
 
 ## O que eu construí
 

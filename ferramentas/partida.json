@@ -1,0 +1,1590 @@
+{
+"motor": "Stockfish 16",
+"nos": 4000000,
+"lances": [
+{
+"san": "e4",
+"tipo": "abertura",
+"cp": 22,
+"mate": null,
+"perda": 0.006,
+"melhor": "e4",
+"eco": [
+"B00",
+"King's Pawn Game"
+],
+"relogio": [
+1510,
+1500
+]
+},
+{
+"san": "c5",
+"tipo": "abertura",
+"cp": 34,
+"mate": null,
+"perda": 0.022,
+"melhor": "e5",
+"eco": [
+"B20",
+"Sicilian Defense"
+],
+"relogio": [
+1510,
+1509
+]
+},
+{
+"san": "Nf3",
+"tipo": "abertura",
+"cp": 26,
+"mate": null,
+"perda": 0.015,
+"melhor": "Nc3",
+"eco": [
+"B27",
+"Sicilian Defense"
+],
+"relogio": [
+1520,
+1509
+]
+},
+{
+"san": "d6",
+"tipo": "abertura",
+"cp": 30,
+"mate": null,
+"perda": 0.007,
+"melhor": "d6",
+"eco": [
+"B50",
+"Sicilian Defense: Modern Variations"
+],
+"relogio": [
+1520,
+1518
+]
+},
+{
+"san": "d4",
+"tipo": "abertura",
+"cp": 25,
+"mate": null,
+"perda": 0.009,
+"melhor": "d4",
+"eco": [
+"B50",
+"Sicilian Defense"
+],
+"relogio": [
+1530,
+1518
+]
+},
+{
+"san": "cxd4",
+"tipo": "abertura",
+"cp": 32,
+"mate": null,
+"perda": 0.013,
+"melhor": "Nf6",
+"eco": [
+"B50",
+"Sicilian Defense"
+],
+"relogio": [
+1530,
+1527
+]
+},
+{
+"san": "Nxd4",
+"tipo": "abertura",
+"cp": 38,
+"mate": null,
+"perda": -0.011,
+"melhor": "Nxd4",
+"eco": [
+"B50",
+"Sicilian Defense"
+],
+"relogio": [
+1540,
+1527
+]
+},
+{
+"san": "Nf6",
+"tipo": "abertura",
+"cp": 37,
+"mate": null,
+"perda": -0.002,
+"melhor": "Nf6",
+"eco": [
+"B54",
+"Sicilian Defense: Modern Variations, Main Line"
+],
+"relogio": [
+1540,
+1536
+]
+},
+{
+"san": "f3",
+"tipo": "abertura",
+"cp": 8,
+"mate": null,
+"perda": 0.053,
+"melhor": "Nc3",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+1550,
+1536
+]
+},
+{
+"san": "e5",
+"tipo": "melhor",
+"cp": 17,
+"mate": null,
+"perda": 0.017,
+"melhor": "e5",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+1550,
+1521
+]
+},
+{
+"san": "Nb3",
+"tipo": "melhor",
+"cp": 0,
+"mate": null,
+"perda": 0.031,
+"melhor": "Nb3",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+1554,
+1521
+]
+},
+{
+"san": "Be7",
+"tipo": "bom",
+"cp": 14,
+"mate": null,
+"perda": 0.026,
+"melhor": "d5",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+1554,
+1491
+]
+},
+{
+"san": "c4",
+"tipo": "melhor",
+"cp": 22,
+"mate": null,
+"perda": -0.015,
+"melhor": "c4",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+1555,
+1491
+]
+},
+{
+"san": "a5",
+"tipo": "melhor",
+"cp": 23,
+"mate": null,
+"perda": 0.002,
+"melhor": "a5",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+1555,
+1483
+]
+},
+{
+"san": "Be3",
+"tipo": "bom",
+"cp": 21,
+"mate": null,
+"perda": 0.004,
+"melhor": "Nc3",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+1556,
+1483
+]
+},
+{
+"san": "a4",
+"tipo": "bom",
+"cp": 18,
+"mate": null,
+"perda": -0.006,
+"melhor": "O-O",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+1556,
+1490
+]
+},
+{
+"san": "Nc1",
+"tipo": "bom",
+"cp": 11,
+"mate": null,
+"perda": 0.013,
+"melhor": "N3d2",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+1562,
+1490
+]
+},
+{
+"san": "O-O",
+"tipo": "melhor",
+"cp": 13,
+"mate": null,
+"perda": 0.004,
+"melhor": "O-O",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+1562,
+1436
+]
+},
+{
+"san": "Nc3",
+"tipo": "bom",
+"cp": 6,
+"mate": null,
+"perda": 0.013,
+"melhor": "Bd3",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+1546,
+1436
+]
+},
+{
+"san": "Qa5",
+"tipo": "bom",
+"cp": 8,
+"mate": null,
+"perda": 0.004,
+"melhor": "Be6",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+1546,
+1361
+]
+},
+{
+"san": "Qd2",
+"tipo": "bom",
+"cp": 16,
+"mate": null,
+"perda": -0.015,
+"melhor": "Bd3",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+1457,
+1361
+]
+},
+{
+"san": "Na6",
+"tipo": "bom",
+"cp": 35,
+"mate": null,
+"perda": 0.035,
+"melhor": "Nc6",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+1457,
+1075
+]
+},
+{
+"san": "Be2",
+"tipo": "bom",
+"cp": 29,
+"mate": null,
+"perda": 0.011,
+"melhor": "Rb1",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+1412,
+1075
+]
+},
+{
+"san": "Nc5",
+"tipo": "bom",
+"cp": 75,
+"mate": null,
+"perda": 0.084,
+"melhor": "Be6",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+1412,
+1057
+]
+},
+{
+"san": "O-O",
+"tipo": "melhor",
+"cp": 77,
+"mate": null,
+"perda": -0.004,
+"melhor": "O-O",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+1366,
+1057
+]
+},
+{
+"san": "Bd7",
+"tipo": "melhor",
+"cp": 69,
+"mate": null,
+"perda": -0.014,
+"melhor": "Bd7",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+1366,
+1030
+]
+},
+{
+"san": "Rb1",
+"tipo": "melhor",
+"cp": 77,
+"mate": null,
+"perda": -0.014,
+"melhor": "Rb1",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+1320,
+1030
+]
+},
+{
+"san": "Rfc8",
+"tipo": "melhor",
+"cp": 75,
+"mate": null,
+"perda": -0.004,
+"melhor": "Rfc8",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+1320,
+927
+]
+},
+{
+"san": "b4",
+"tipo": "melhor",
+"cp": 75,
+"mate": null,
+"perda": 0.0,
+"melhor": "b4",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+1301,
+927
+]
+},
+{
+"san": "axb3",
+"tipo": "único",
+"cp": 73,
+"mate": null,
+"perda": -0.004,
+"melhor": "axb3",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+1301,
+935
+]
+},
+{
+"san": "axb3",
+"tipo": "melhor",
+"cp": 68,
+"mate": null,
+"perda": 0.009,
+"melhor": "axb3",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+1309,
+935
+]
+},
+{
+"san": "Qd8",
+"tipo": "bom",
+"cp": 88,
+"mate": null,
+"perda": 0.036,
+"melhor": "Ne6",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+1309,
+890
+]
+},
+{
+"san": "Nd3",
+"tipo": "bom",
+"cp": 73,
+"mate": null,
+"perda": 0.027,
+"melhor": "Kh1",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+1289,
+890
+]
+},
+{
+"san": "Ne6",
+"tipo": "bom",
+"cp": 86,
+"mate": null,
+"perda": 0.023,
+"melhor": "Nxd3",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+1289,
+881
+]
+},
+{
+"san": "Nb4",
+"tipo": "bom",
+"cp": 51,
+"mate": null,
+"perda": 0.063,
+"melhor": "Rfd1",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+1295,
+881
+]
+},
+{
+"san": "Bc6",
+"tipo": "imprecisão",
+"cp": 111,
+"mate": null,
+"perda": 0.108,
+"melhor": "Qa5",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+1295,
+867
+]
+},
+{
+"san": "Rfd1",
+"tipo": "bom",
+"cp": 72,
+"mate": null,
+"perda": 0.07,
+"melhor": "Nbd5",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+1278,
+867
+]
+},
+{
+"san": "h5",
+"tipo": "melhor",
+"cp": 79,
+"mate": null,
+"perda": 0.013,
+"melhor": "h5",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+1278,
+850
+]
+},
+{
+"san": "Bf1",
+"tipo": "melhor",
+"cp": 62,
+"mate": null,
+"perda": 0.031,
+"melhor": "Bf1",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+1030,
+850
+]
+},
+{
+"san": "h4",
+"tipo": "melhor",
+"cp": 69,
+"mate": null,
+"perda": 0.013,
+"melhor": "h4",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+1030,
+857
+]
+},
+{
+"san": "Qf2",
+"tipo": "bom",
+"cp": 51,
+"mate": null,
+"perda": 0.033,
+"melhor": "Kh1",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+1028,
+857
+]
+},
+{
+"san": "Nd7",
+"tipo": "bom",
+"cp": 74,
+"mate": null,
+"perda": 0.042,
+"melhor": "Qa5",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+1028,
+837
+]
+},
+{
+"san": "g3",
+"tipo": "bom",
+"cp": 25,
+"mate": null,
+"perda": 0.089,
+"melhor": "Nc2",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+902,
+837
+]
+},
+{
+"san": "Ra3",
+"tipo": "bom",
+"cp": 74,
+"mate": null,
+"perda": 0.089,
+"melhor": "Bg5",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+902,
+561
+]
+},
+{
+"san": "Bh3",
+"tipo": "melhor",
+"cp": 79,
+"mate": null,
+"perda": -0.009,
+"melhor": "Bh3",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+854,
+561
+]
+},
+{
+"san": "Rca8",
+"tipo": "bom",
+"cp": 85,
+"mate": null,
+"perda": 0.011,
+"melhor": "Rb8",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+854,
+567
+]
+},
+{
+"san": "Nc2",
+"tipo": "melhor",
+"cp": 87,
+"mate": null,
+"perda": -0.004,
+"melhor": "Nc2",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+807,
+567
+]
+},
+{
+"san": "R3a6",
+"tipo": "melhor",
+"cp": 86,
+"mate": null,
+"perda": -0.002,
+"melhor": "R3a6",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+807,
+564
+]
+},
+{
+"san": "Nb4",
+"tipo": "melhor",
+"cp": 84,
+"mate": null,
+"perda": 0.004,
+"melhor": "Nb4",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+812,
+564
+]
+},
+{
+"san": "Ra5",
+"tipo": "bom",
+"cp": 89,
+"mate": null,
+"perda": 0.009,
+"melhor": "Ra3",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+812,
+568
+]
+},
+{
+"san": "Nc2",
+"tipo": "melhor",
+"cp": 89,
+"mate": null,
+"perda": 0.0,
+"melhor": "Nc2",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+769,
+568
+]
+},
+{
+"san": "b6",
+"tipo": "imprecisão",
+"cp": 160,
+"mate": null,
+"perda": 0.124,
+"melhor": "R5a6",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+769,
+543
+]
+},
+{
+"san": "Rd2",
+"tipo": "bom",
+"cp": 118,
+"mate": null,
+"perda": 0.072,
+"melhor": "Kh1",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+643,
+543
+]
+},
+{
+"san": "Qc7",
+"tipo": "bom",
+"cp": 157,
+"mate": null,
+"perda": 0.067,
+"melhor": "R5a7",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+643,
+170
+]
+},
+{
+"san": "Rbd1",
+"tipo": "bom",
+"cp": 124,
+"mate": null,
+"perda": 0.057,
+"melhor": "Bf5",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+632,
+170
+]
+},
+{
+"san": "Bf8",
+"tipo": "bom",
+"cp": 174,
+"mate": null,
+"perda": 0.085,
+"melhor": "R5a6",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+632,
+109
+]
+},
+{
+"san": "gxh4",
+"tipo": "melhor",
+"cp": 179,
+"mate": null,
+"perda": -0.008,
+"melhor": "gxh4",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+578,
+109
+]
+},
+{
+"san": "Nf4",
+"tipo": "bom",
+"cp": 163,
+"mate": null,
+"perda": -0.027,
+"melhor": "R5a7",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+578,
+72
+]
+},
+{
+"san": "Bxf4",
+"tipo": "bom",
+"cp": 115,
+"mate": null,
+"perda": 0.083,
+"melhor": "Bf5",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+582,
+72
+]
+},
+{
+"san": "exf4",
+"tipo": "melhor",
+"cp": 135,
+"mate": null,
+"perda": 0.035,
+"melhor": "exf4",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+582,
+81
+]
+},
+{
+"san": "Bxd7",
+"tipo": "melhor",
+"cp": 115,
+"mate": null,
+"perda": 0.035,
+"melhor": "Bxd7",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+564,
+81
+]
+},
+{
+"san": "Qxd7",
+"tipo": "melhor",
+"cp": 124,
+"mate": null,
+"perda": 0.016,
+"melhor": "Qxd7",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+564,
+88
+]
+},
+{
+"san": "Nb4",
+"tipo": "imprecisão",
+"cp": 56,
+"mate": null,
+"perda": 0.122,
+"melhor": "Qxb6",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+483,
+88
+]
+},
+{
+"san": "Ra3",
+"tipo": "melhor",
+"cp": 59,
+"mate": null,
+"perda": 0.005,
+"melhor": "Ra3",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+483,
+18
+]
+},
+{
+"san": "Nxc6",
+"tipo": "bom",
+"cp": 57,
+"mate": null,
+"perda": 0.004,
+"melhor": "Ncd5",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+254,
+18
+]
+},
+{
+"san": "Qxc6",
+"tipo": "melhor",
+"cp": 49,
+"mate": null,
+"perda": -0.015,
+"melhor": "Qxc6",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+254,
+27
+]
+},
+{
+"san": "Nb5",
+"tipo": "bom",
+"cp": 55,
+"mate": null,
+"perda": -0.011,
+"melhor": "Nd5",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+250,
+27
+]
+},
+{
+"san": "Rxb3",
+"tipo": "imprecisão",
+"cp": 111,
+"mate": null,
+"perda": 0.101,
+"melhor": "Ra1",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+250,
+32
+]
+},
+{
+"san": "Nd4",
+"tipo": "único",
+"cp": 113,
+"mate": null,
+"perda": -0.004,
+"melhor": "Nd4",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+258,
+32
+]
+},
+{
+"san": "Qxc4",
+"tipo": "melhor",
+"cp": 109,
+"mate": null,
+"perda": -0.007,
+"melhor": "Qxc4",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+258,
+41
+]
+},
+{
+"san": "Nxb3",
+"tipo": "único",
+"cp": 109,
+"mate": null,
+"perda": 0.0,
+"melhor": "Nxb3",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+266,
+41
+]
+},
+{
+"san": "Qxb3",
+"tipo": "melhor",
+"cp": 124,
+"mate": null,
+"perda": 0.026,
+"melhor": "Qxb3",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+266,
+50
+]
+},
+{
+"san": "Qe2",
+"tipo": "bom",
+"cp": 109,
+"mate": null,
+"perda": 0.026,
+"melhor": "Rd3",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+251,
+50
+]
+},
+{
+"san": "Be7",
+"tipo": "bom",
+"cp": 117,
+"mate": null,
+"perda": 0.014,
+"melhor": "Qe6",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+251,
+32
+]
+},
+{
+"san": "Kg2",
+"tipo": "melhor",
+"cp": 107,
+"mate": null,
+"perda": 0.018,
+"melhor": "Kg2",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+211,
+32
+]
+},
+{
+"san": "Qe6",
+"tipo": "bom",
+"cp": 142,
+"mate": null,
+"perda": 0.061,
+"melhor": "Bxh4",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+211,
+4
+]
+},
+{
+"san": "h5",
+"tipo": "bom",
+"cp": 112,
+"mate": null,
+"perda": 0.052,
+"melhor": "Rd5",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+213,
+4
+]
+},
+{
+"san": "Ra3",
+"tipo": "bom",
+"cp": 154,
+"mate": null,
+"perda": 0.073,
+"melhor": "Ra5",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+213,
+8
+]
+},
+{
+"san": "Rd3",
+"tipo": "imprecisão",
+"cp": 83,
+"mate": null,
+"perda": 0.125,
+"melhor": "Rd5",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+174,
+8
+]
+},
+{
+"san": "Ra2",
+"tipo": "bom",
+"cp": 114,
+"mate": null,
+"perda": 0.055,
+"melhor": "Ra5",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+174,
+17
+]
+},
+{
+"san": "R3d2",
+"tipo": "melhor",
+"cp": 103,
+"mate": null,
+"perda": 0.019,
+"melhor": "R3d2",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+179,
+17
+]
+},
+{
+"san": "Ra3",
+"tipo": "imprecisão",
+"cp": 171,
+"mate": null,
+"perda": 0.117,
+"melhor": "Ra5",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+179,
+26
+]
+},
+{
+"san": "Rd3",
+"tipo": "imprecisão",
+"cp": 95,
+"mate": null,
+"perda": 0.132,
+"melhor": "Rd5",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+187,
+26
+]
+},
+{
+"san": "Ra7",
+"tipo": "imprecisão",
+"cp": 168,
+"mate": null,
+"perda": 0.127,
+"melhor": "Ra5",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+187,
+24
+]
+},
+{
+"san": "Rd5",
+"tipo": "melhor",
+"cp": 163,
+"mate": null,
+"perda": 0.008,
+"melhor": "Rd5",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+190,
+24
+]
+},
+{
+"san": "Rc7",
+"tipo": "bom",
+"cp": 197,
+"mate": null,
+"perda": 0.056,
+"melhor": "Ra3",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+190,
+20
+]
+},
+{
+"san": "Qd2",
+"tipo": "melhor",
+"cp": 210,
+"mate": null,
+"perda": -0.021,
+"melhor": "Qd2",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+172,
+20
+]
+},
+{
+"san": "Qf6",
+"tipo": "bom",
+"cp": 208,
+"mate": null,
+"perda": -0.003,
+"melhor": "Qh6",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+172,
+3
+]
+},
+{
+"san": "Rf5",
+"tipo": "melhor",
+"cp": 220,
+"mate": null,
+"perda": -0.019,
+"melhor": "Rf5",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+176,
+3
+]
+},
+{
+"san": "Qh4",
+"tipo": "bom",
+"cp": 283,
+"mate": null,
+"perda": 0.094,
+"melhor": "Qe6",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+176,
+12
+]
+},
+{
+"san": "Rc1",
+"tipo": "bom",
+"cp": 248,
+"mate": null,
+"perda": 0.051,
+"melhor": "Qxf4",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+165,
+12
+]
+},
+{
+"san": "Ra7",
+"tipo": "erro",
+"cp": 413,
+"mate": null,
+"perda": 0.214,
+"melhor": "Rc5",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+165,
+4
+]
+},
+{
+"san": "Qxf4",
+"tipo": "imprecisão",
+"cp": 310,
+"mate": null,
+"perda": 0.125,
+"melhor": "Rc8+",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+114,
+4
+]
+},
+{
+"san": "Ra2+",
+"tipo": "bom",
+"cp": 338,
+"mate": null,
+"perda": 0.037,
+"melhor": "Qxf4",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+114,
+4
+]
+},
+{
+"san": "Kh1",
+"tipo": "único",
+"cp": 306,
+"mate": null,
+"perda": 0.042,
+"melhor": "Kh1",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+121,
+4
+]
+},
+{
+"san": "Qf2",
+"tipo": "erro grave",
+"cp": 9992,
+"mate": 8,
+"perda": 0.44,
+"melhor": "Qxf4",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+121,
+7
+]
+},
+{
+"san": "Rc8+",
+"tipo": "único",
+"cp": 9993,
+"mate": 7,
+"perda": 0.0,
+"melhor": "Rc8+",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+102,
+7
+]
+},
+{
+"san": "Kh7",
+"tipo": "bom",
+"cp": 9998,
+"mate": 2,
+"perda": -0.0,
+"melhor": "Bf8",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+102,
+15
+]
+},
+{
+"san": "Qh6+",
+"tipo": "brilhante",
+"cp": 9999,
+"mate": 1,
+"perda": 0.0,
+"melhor": "Qh6+",
+"eco": [
+"B54",
+"Sicilian Defense: Prins Variation"
+],
+"relogio": [
+110,
+15
+]
+}
+]
+}

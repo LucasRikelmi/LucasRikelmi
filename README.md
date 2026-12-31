@@ -1,15 +1,17 @@
-<picture><source media="(prefers-color-scheme: dark)" srcset="imagens/abertura-escuro.svg"><img src="imagens/abertura-claro.svg" width="100%" alt="Lucas Rikelmi. Software que resolve operação. Aparecida de Goiânia, GO. Ao lado, um tabuleiro anima o fim de uma partida de xadrez."></picture>
+<picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="imagens/abertura-celular-escuro.svg"><source media="(max-width: 600px)" srcset="imagens/abertura-celular-claro.svg"><source media="(prefers-color-scheme: dark)" srcset="imagens/abertura-escuro.svg"><img src="imagens/abertura-claro.svg" width="100%" alt="Lucas Rikelmi. Software que resolve operação. Um tabuleiro repete Carlsen contra Karjakin, Mundial de 2016, lance a lance, com os relógios e a avaliação de cada lance."></picture>
 
 <a href="https://lucasrikelmi.dev"><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/link-portfolio-escuro.svg"><img src="imagens/link-portfolio-claro.svg" height="42" alt="Portfólio"></picture></a>
 <a href="https://lucasrikelmi.dev/curriculo/Curriculo_Lucas_Rikelmi.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/link-curriculo-escuro.svg"><img src="imagens/link-curriculo-claro.svg" height="42" alt="Currículo em PDF"></picture></a>
 <a href="https://www.linkedin.com/in/lucasrikelmi"><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/link-linkedin-escuro.svg"><img src="imagens/link-linkedin-claro.svg" height="42" alt="LinkedIn"></picture></a>
 <a href="mailto:lucas@lucasrikelmi.dev"><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/link-email-escuro.svg"><img src="imagens/link-email-claro.svg" height="42" alt="E-mail: lucas@lucasrikelmi.dev"></picture></a>
 
-Estudo Ciência da Computação na PUC Goiás e procuro estágio em desenvolvimento ou dados, remoto ou em Goiânia e região.
+Moro em Aparecida de Goiânia, estudo Ciência da Computação na PUC Goiás e procuro estágio em desenvolvimento ou dados, remoto ou em Goiânia e região.
 
 ## Um lance vale o título mundial
 
-Mundial de 2016, última partida do desempate: Carlsen contra Karjakin. As brancas jogam, e as pretas ameaçam mate no próximo lance. **O que você faz no lugar do Carlsen?** Clique em um lance para ver no tabuleiro.
+A partida lá em cima é a última do desempate do Mundial de 2016. Ela para aqui, no lance 50: as brancas jogam, e as pretas ameaçam mate no próximo lance. **O que você faz no lugar do Carlsen?** Clique em um lance para ver no tabuleiro.
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="imagens/posicao-escuro.svg"><img src="imagens/posicao-claro.svg" width="340" alt="Brancas: rei h1, dama f4, torres c8 e f5, peões e4, f3, h2 e h5. Pretas: rei h7, dama f2, torre a2, bispo e7, peões b6, d6, f7 e g7. Brancas jogam."></picture>
 
 <details>
 <summary><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/lance-torre-f7-escuro.svg"><img src="imagens/lance-torre-f7-claro.svg" width="300" alt="Torre captura em f7"></picture></summary>
@@ -27,7 +29,7 @@ Mundial de 2016, última partida do desempate: Carlsen contra Karjakin. As branc
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="imagens/dama-h6-escuro.svg"><img src="imagens/dama-h6-claro.svg" width="100%" alt="Tabuleiro animado depois do lance: Dama em h6, entregando a dama"></picture>
 
-**É esse.** Carlsen entregou a dama e Karjakin abandonou: qualquer captura leva mate no lance seguinte. Foi o último lance do Mundial de 2016, em Nova York.
+**Brilhante, é esse.** Carlsen entregou a dama e Karjakin abandonou: qualquer captura leva mate no lance seguinte. Ele tinha 1min42s no relógio, e Karjakin, 15 segundos.
 
 </details>
 
@@ -40,6 +42,8 @@ Mundial de 2016, última partida do desempate: Carlsen contra Karjakin. As branc
 **Um peão a mais e um título a menos.** As pretas respondem com dama em g2, mate.
 
 </details>
+
+<sub>Lances e tempo gasto em cada um: [ChessBase](https://en.chessbase.com/post/newsblog-wcc-carlsen-karjakin-2016-11-30-en). Avaliação: Stockfish 16, com os cortes de imprecisão, erro e erro grave do Lichess.</sub>
 
 ## O que eu construí
 
