@@ -14,13 +14,13 @@ BOTOES = [("portfolio", "Portfólio", "https://lucasrikelmi.dev"), ("curriculo",
           ("linkedin", "LinkedIn", "https://www.linkedin.com/in/lucasrikelmi"), ("email", "E-mail: lucas@lucasrikelmi.dev", "mailto:lucas@lucasrikelmi.dev")]
 botoes = "\n".join(f'<a href="{u}">{fig("link-" + k, alt, 'height="42"')}</a>' for k, alt, u in BOTOES)
 
-MIUDO = 16  # cada <samp> reduz a letra a 85%: com estes, as setas dos <details> somem. O <sup> zera a altura da linha
+MIUDO = 26  # cada <samp> reduz a letra a 85%: com estes, as setas dos <details> somem. O <sup> zera a altura da linha
 PEQUENO, NORMAL = "<sup><sup>" + "<samp>" * MIUDO, "</samp>" * MIUDO + "</sup></sup>"
 
 
 def estado(eu, outro, botao, dizer, arte, alt, attr=""):
-    return (f'<details name="stack"{attr}><summary>{alt}</summary><a id="{eu}"></a>{fig("respiro", "", 'height="40"')}<br>'
-            f'<a href="#user-content-{outro}">{fig(botao, dizer, 'height="42"')}</a><br>'
+    return (f'<details name="stack"{attr}><summary>{alt}</summary><a id="{eu}"></a><br>{fig("respiro", "", 'height="40"')}<br>'
+            f'<a href="#user-content-{outro}">{fig(botao, dizer, 'height="42"')}</a><br>{fig("respiro", "", 'height="12"')}<br>'
             f'{fig(arte, alt, 'width="100%"')}</details>')
 
 
