@@ -14,7 +14,7 @@ BOTOES = [("portfolio", "Portfólio", "https://lucasrikelmi.dev"), ("curriculo",
           ("linkedin", "LinkedIn", "https://www.linkedin.com/in/lucasrikelmi"), ("email", "E-mail: lucas@lucasrikelmi.dev", "mailto:lucas@lucasrikelmi.dev")]
 botoes = "\n".join(f'<a href="{u}">{fig("link-" + k, alt, 'height="42"')}</a>' for k, alt, u in BOTOES)
 
-MIUDO = 26  # cada <samp> reduz a letra a 85%: com estes, as setas dos <details> somem. O <sup> zera a altura da linha
+MIUDO = 18  # cada <samp> reduz a letra a 85%: com estes, as setas dos <details> somem. O <sup> zera a altura da linha
 PEQUENO, NORMAL = "<sup><sup>" + "<samp>" * MIUDO, "</samp>" * MIUDO + "</sup></sup>"
 
 
