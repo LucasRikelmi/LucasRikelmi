@@ -20,7 +20,7 @@ PEQUENO, NORMAL = "<sup><sup>" + "<samp>" * MIUDO, "</samp>" * MIUDO + "</sup></
 
 def estado(eu, outro, curto, botao, dizer, arte, alt, attr="", cima="", baixo=""):
     return (f'<details name="stack"{attr}><summary>{curto}</summary><rp id="{eu}"></rp>{cima}'
-            f'<a href="#user-content-{outro}">{fig(botao, dizer, 'height="42"')}</a><br>{fig("respiro", "", 'height="12"')}<br>'
+            f'<a href="#user-content-{outro.replace("-", "%2D")}">{fig(botao, dizer, 'height="42"')}</a><br>{fig("respiro", "", 'height="12"')}<br>'
             f'{fig(arte, alt, 'width="100%"')}{baixo}</details>')
 
 
@@ -30,6 +30,7 @@ VAO = fig("respiro", "", 'height="16"')
 # Um botão com dois estados, sem script: cada estado é um <details>, os dois têm o mesmo name (abrir um fecha o outro),
 # e o botão é um link para dentro do estado oposto. O navegador abre sozinho o <details> que contém o destino
 # de um link. O destino é um <rp> porque ele nunca é desenhado: sem posição na tela, o navegador não rola a página.
+# O %2D (hífen) é lido pelo navegador, mas não pelo script do perfil do GitHub, que subia a página 72 px a cada clique.
 interruptor = ("<div>" + PEQUENO
                + estado("stack-caindo", "stack-parada", "Caindo", "ver-stack", "Parar e ver a stack completa", "stack", "Ferramentas da stack em peças que caem. A lista em texto está logo abaixo", " open", cima=VAO + "<br>")
                + estado("stack-parada", "stack-caindo", "Parada", "soltar-stack", "Soltar as peças", "stack-completa", "Todas as ferramentas em peças encaixadas. A lista em texto está logo abaixo", baixo="<br>" + VAO)

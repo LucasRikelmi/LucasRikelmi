@@ -186,7 +186,7 @@ def partida(nomes, cabe, colunas, fileiras, rodadas, semente):
                     return jogo
         if falta < fileiras - 1:
             return None
-        melhor = None
+        melhor, ultimas = None, [sum(x for x, _ in cs) / 4 for _, _, cs, _ in jogo[-4:]]
         for k, nome in enumerate(fila[:7]):
             for forma, c in GIROS:
                 if forma in usados.get(nome, ()) or not cabe(nome, forma, c):
@@ -203,10 +203,12 @@ def partida(nomes, cabe, colunas, fileiras, rodadas, semente):
                     h = [max([y + 1 for a, y in novo if a == v], default=0) for v in range(colunas)]
                     ondas = sum(abs(p - q) for p, q in zip(h, h[1:]))
                     cheias = len(novo) / colunas
-                    nota = (-folga * tampa - 1.1 * h[vao] - .55 * ondas - .25 * topo - .15 * k + sorte.gauss(0, 1.6)
-                            + ((0, 4, 5, 1, -5) if cheias > fileiras * .575 else (0, -4, -8, -12, -16))[len(somem)])
+                    nota = (-folga * tampa - .6 * h[vao] - .55 * ondas - .25 * topo - .15 * k + sorte.gauss(0, 1.6)
+                            + ((0, 4, 5, 1, -5) if cheias > fileiras * .4 else (0, -4, -8, -12, -16))[len(somem)])
+                    centro = sum(x for x, _ in cs) / 4  # espalha: evita cair perto de onde caíram as últimas
+                    nota -= 1.6 * sum(max(0, 1 - abs(centro - u) / 5) for u in ultimas)
                     if somem:
-                        nota += 6 * min(2, quadro.ensaia(cs))
+                        nota += 6 * min(2, quadro.ensaia(cs)) - .8 * min(somem)  # de preferência, somem as de baixo
                     if melhor is None or nota > melhor[0]:
                         melhor = nota, nome, forma, cs
         if melhor is None:
@@ -216,7 +218,7 @@ def partida(nomes, cabe, colunas, fileiras, rodadas, semente):
         usados.setdefault(nome, set()).add(forma)
         etapas = quadro.pousa(len(jogo), cs)
         if etapas:  # o próximo vão a deixar aberto muda de lugar, e às vezes vale tampar um buraco
-            vao, folga = sorte.randrange(colunas), sorte.choice((1.5, 3, 7))
+            vao, folga = sorte.choice([x for x in range(colunas) if abs(x - vao) >= colunas // 3]), sorte.choice((1.5, 3, 7))
         limpas += conta(etapas)
         jogo.append((nome, forma, cs, etapas))
     return None
@@ -224,10 +226,20 @@ def partida(nomes, cabe, colunas, fileiras, rodadas, semente):
 
 def variedade(jogo, colunas):
     """Quanto maior, menos a partida parece ensaiada: fileiras somem em pontos, alturas e quantidades diferentes."""
-    fim = [(sum(x for x, _ in cs) / 4, min(e[0][0]), len(e[0][0])) for _, _, cs, e in jogo if e]
+    meio = lambda cs: sum(x for x, _ in cs) / 4 + .5
+    fim = [(meio(cs), min(e[0][0]), len(e[0][0])) for _, _, cs, e in jogo if e]
     lados = [sum(int(x * 4 / colunas) == q for x, _, _ in fim) for q in range(4)]
     saltos = sum(abs(a[0] - b[0]) for a, b in zip(fim, fim[1:])) / max(1, len(fim) - 1)
-    return min(lados) * 3 - max(lados) + saltos + len(fim) * .6 + sum(y > 0 for _, y, _ in fim) + len({n for *_, n in fim}) * 1.5 + 2 * sum(len(e) > 1 for *_, e in jogo)
+    # em cada trecho de oito quedas, quanto a metade mais usada passa da outra
+    esq = [meio(cs) < colunas / 2 for _, _, cs, _ in jogo]
+    torto = [abs(2 * sum(esq[i:i + 8]) - 8) for i in range(len(esq) - 7)]
+    # quantas quedas a peça mais antiga ficou parada no quadro: alto demais parece travado
+    q, velha = Quadro(colunas), 0
+    for i, (*_, cs, _) in enumerate(jogo):
+        q.pousa(i, cs)
+        velha = max(velha, max((i - k for k, _ in q.fatias), default=0))
+    return (min(lados) * 4 - max(lados) * 1.5 + saltos + len(fim) * .4 + sum(y > 0 for _, y, _ in fim) * .5 + len({n for *_, n in fim}) * 1.5
+            + 2 * sum(len(e) > 1 for *_, e in jogo) - 4 * sum(torto) / len(torto) - max(torto) - .5 * velha)
 
 
 def sorteia(nomes, cabe, colunas, fileiras, rodadas, sementes):

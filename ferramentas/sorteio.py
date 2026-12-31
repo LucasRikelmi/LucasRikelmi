@@ -24,7 +24,7 @@ def nota(s):
             altura = {k: y for k, y in altura.items() if y not in somem}
             solta += any(n > sum(b < altura[k] for b in somem) for k, n in desce.items())
             altura = {k: y - desce.get(k, 0) for k, y in altura.items()}
-    return round(tetris.variedade(j, artes.COLS) + 3 * media + 4 * min(solta, 4), 1), s, round(media, 1), solta, [(round(sum(x for x, _ in cs) / 4), *(len(e[0]) for e in q)) for *_, cs, q in j if q]
+    return round(tetris.variedade(j, artes.COLS) - 3 * abs(media - 4.5) + 4 * min(solta, 4), 1), s, round(media, 1), solta, "".join("ED"[sum(x for x, _ in cs) / 4 + .5 >= artes.COLS / 2] for *_, cs, _ in j), [(round(sum(x for x, _ in cs) / 4), *(len(e[0]) for e in q)) for *_, cs, q in j if q]
 
 
 if __name__ == "__main__":
