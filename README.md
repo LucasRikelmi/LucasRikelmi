@@ -59,7 +59,7 @@ A partida lá em cima é a última do desempate do Mundial de 2016. Ela para aqu
 
 **96,1% dos endereços com número ficam a até 100 m do ponto do Censo**, em [municípios que não entraram no ajuste](https://github.com/LucasRikelmi/candeia#comparação-numa-amostra-nova).
 
-Biblioteca no npm que transforma endereço brasileiro em latitude e longitude. O índice do Censo tem um arquivo por município, e em cidade grande o navegador baixa só a fatia da rua pedida. Cada pull request mede o acerto em 14 mil endereços e falha se algum grupo piorar mais de 1 ponto.
+Biblioteca no npm que transforma endereço brasileiro em latitude e longitude. O índice do Censo tem um arquivo por município, e em cidade grande o navegador baixa só a fatia da rua pedida. Cada pull request mede o acerto em 14 mil endereços e falha se algum grupo piorar mais de 1 ponto. Um [servidor MCP em C#](https://github.com/LucasRikelmi/candeia-mcp) leva essa busca a assistentes de IA.
 
 <i>JavaScript, Python, DuckDB, Parquet</i>
 
@@ -144,7 +144,7 @@ Gestão de visitas de campo que lê CSV de milhões de linhas sem travar a aba e
 <picture><source media="(prefers-color-scheme: dark)" srcset="imagens/stack-completa-escuro.svg"><img src="imagens/stack-completa-claro.svg" width="100%" alt="Todas as ferramentas em peças encaixadas; a lista em texto, com o projeto de cada uma, está logo abaixo"></picture>
 
 - **Front-end:** React 19, TypeScript, Tailwind CSS, shadcn/ui, TanStack Query e Vite (Locadora); Angular 22 (Simulador); JavaScript, HTML e CSS sem framework (Candeia, Benigno, NEXO, Censo em mapa)
-- **Back-end:** Java 17, Spring Boot 3, Spring Security, JPA e Hibernate (Locadora); C# e .NET 10 (servidor MCP do Candeia); Node.js e Python (Candeia)
+- **Back-end:** Java 17, Spring Boot 3, Spring Security, JPA e Hibernate (Locadora); C# e .NET 10 ([servidor MCP do Candeia](https://github.com/LucasRikelmi/candeia-mcp)); Node.js e Python (Candeia)
 - **Dados e mapas:** PostgreSQL 16 e Flyway (Locadora); DuckDB, Parquet e Leaflet (Candeia); Power BI e DAX (Censo em mapa); IndexedDB e KML (NEXO)
 - **Segurança:** JWT e BCrypt (Locadora); AES-256-GCM e Argon2id (NEXO); CTF, fora do trabalho
 - **Testes e entrega:** JUnit 5, Testcontainers, Playwright, Docker e Azure (Locadora); Vitest (Locadora, Simulador); node:test (Candeia); GitHub Actions
