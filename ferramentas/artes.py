@@ -5,7 +5,7 @@ Uso: python3 ferramentas/artes.py <pasta do repo lucasrikelmi.dev>
 Precisa de fonttools, brotli e chess. O GitHub não carrega fonte externa em SVG, então todo texto vira contorno.
 Cada arquivo sai em -claro e -escuro. As animações param com prefers-reduced-motion e mostram a posição final.
 """
-import functools, json, pathlib, subprocess, sys, random
+import functools, json, pathlib, random, re, subprocess, sys
 import chess
 import tetris
 from fontTools.pens.svgPathPen import SVGPathPen
@@ -17,10 +17,51 @@ SITE = pathlib.Path(sys.argv[1]).resolve()
 SAI = pathlib.Path(__file__).resolve().parent.parent / "imagens"
 TINTA, PAPEL, ROXO, SOL = "#1d1533", "#fdfcff", "#6436cc", "#ffc02e"
 TEMAS = {
-    "claro": dict(fundo="#f1ecfb", texto=TINTA, fraco="#544a6e", casa1="#fdfcff", casa2="#b7a0f2", borda=TINTA, botao="#f1ecfb"),
-    "escuro": dict(fundo="#1a132e", texto=PAPEL, fraco="#c9bfe6", casa1="#d8ccf7", casa2="#7a5cc9", borda="#0b0716", botao="#2a2046"),
+    "claro": dict(fundo="#f1ecfb", texto=TINTA, fraco="#544a6e", casa1="#f0dcbc", casa2="#b1845a", borda="#4a2c1a", botao="#f1ecfb", tecla="#b7a0f2"),
+    "escuro": dict(fundo="#1a132e", texto=PAPEL, fraco="#c9bfe6", casa1="#ead4b0", casa2="#a47650", borda="#38200f", botao="#2a2046", tecla="#7a5cc9"),
 }
 _f = {}
+
+
+def compacta(d):
+    """Mesmo contorno em coordenadas relativas, sem comando repetido. A conta é feita em décimos inteiros, sem acumular arredondamento."""
+    o, x, y, x0, y0, ant = [], 0, 0, 0, 0, ""
+
+    def poe(cmd, *vs):
+        nonlocal ant
+        for i, v in enumerate(vs):
+            n = f"{abs(v) // 10 or ''}" + (f".{abs(v) % 10}" if v % 10 else "") if v else "0"
+            if i == 0 and cmd != ant:
+                o.append(cmd)
+            elif v >= 0:
+                o.append(" ")
+            o.append("-" * (v < 0) + n)
+        ant = cmd
+
+    for cmd, args in re.findall(r"([MLHVQCZ])([^A-Z]*)", d):
+        n = [round(float(v) * 10) for v in re.findall(r"-?[\d.]+", args)]
+        if cmd == "Z":
+            o.append("z")
+            x, y, ant = x0, y0, ""
+        elif cmd == "M":
+            poe("m", n[0] - x, n[1] - y)
+            x, y = x0, y0 = n[:2]
+            ant = "l"  # depois de m, os pares seguintes já são linhas
+            for i in range(2, len(n), 2):
+                poe("l", n[i] - x, n[i + 1] - y)
+                x, y = n[i:i + 2]
+        elif cmd == "H":
+            poe("h", n[0] - x)
+            x = n[0]
+        elif cmd == "V":
+            poe("v", n[0] - y)
+            y = n[0]
+        else:
+            tam = {"L": 2, "Q": 4, "C": 6}[cmd]
+            for i in range(0, len(n), tam):
+                poe(cmd.lower(), *(v - (y if j % 2 else x) for j, v in enumerate(n[i:i + tam])))
+                x, y = n[i + tam - 2:i + tam]
+    return "".join(o)
 
 
 def contorno(s, tam, peso=900, larg=62, x=0, y=0, a="i"):
@@ -36,7 +77,7 @@ def contorno(s, tam, peso=900, larg=62, x=0, y=0, a="i"):
         g = gs[cmap[ord(c)]]
         g.draw(TransformPen(p, (e, 0, 0, -e, x, y)))
         x += g.width * e
-    return p.getCommands(), w
+    return compacta(p.getCommands()), w
 
 
 def t(s, tam, x, y, cor, **k):
@@ -290,9 +331,9 @@ def navegavel():
                     v.append(f"--p{i}:translate({x - x0}px,{y - y0}px)")
         css += f"#n{n}:target~svg{{{';'.join(v)}}}#n{n}:target~svg .e{n}{{display:inline}}"
     css = ("svg{color:#1d1533}.fundo{fill:#f1ecfd}@media(prefers-color-scheme:dark){svg{color:#fdfcff}.fundo{fill:#1a132e}}"
-           + ".bar{transform:scaleY(var(--b,.5));transition:transform .25s}" + "".join(f".p{i}{{transform:var(--p{i},none);opacity:var(--o{i},1)}}" for i in range(32))
+           + ".bar,.barra{transform:scaleY(var(--b,.5));transition:transform .25s}.barra{transform:scaleX(var(--b,.5))}" + "".join(f".p{i}{{transform:var(--p{i},none);opacity:var(--o{i},1)}}" for i in range(32))
            + ".pc{transition:transform .22s ease-out,opacity .1s .15s}.e{display:none}.e0{display:inline}:target:not(#n0)~svg .e0{display:none}"
-           + "a{cursor:pointer}a:focus-visible,a:hover{opacity:.75}.alvo{animation:alvo 1s ease-in-out infinite alternate}@keyframes alvo{from{stroke-opacity:.35}}"
+           + "a{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}a:focus-visible{opacity:.75}@media(hover:hover){a:hover{opacity:.75}}.alvo{animation:alvo 1s ease-in-out infinite alternate}@keyframes alvo{from{stroke-opacity:.35}}"
            + "@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}"
            + ".em-pe{display:none}@media(max-aspect-ratio:1/1){.em-pe{display:inline}.deitado{display:none}}" + css)
     PERFIL = "https://github.com/LucasRikelmi"
@@ -311,10 +352,39 @@ def navegavel():
             return "É o lance preferido do Stockfish."
         return f"O Stockfish prefere {x['melhor'].translate(PT)}."
 
+    # o que aparece nas duas telas é desenhado uma vez só, em <defs>
+    pronto = {}
+
+    def usa(chave, faz, extra=""):
+        i = pronto.setdefault(chave, (f"u{len(pronto)}", None))
+        if i[1] is None:
+            i = pronto[chave] = (i[0], faz())
+        return f'<use href="#{i[0]}"{extra}/>'
+
+    def texto(n):
+        o = letras(nome(n), 60, 0, 54, "currentColor", larg=75)
+        if n:
+            x = DADOS[n - 1]
+            et, w = etiqueta(letras, x["tipo"], 74)
+            av = f"mate em {abs(x['mate'])}" if x["mate"] is not None else f"{x['cp'] / 100:+.1f}".replace(".", ",").replace("-", "−")
+            o += et + letras(av, 27, w + 18, 104, "currentColor", 700, 88)
+        return o + letras(recado(n), 27, 0, 152, "currentColor", 600, 88)
+
+    def tecla(k, w, h):
+        return (f'<rect width="{w}" height="{h}" rx="{h / 2}" fill="{SOL}"/><g transform="translate({w / 2 - 24} {h / 2 - 24}) scale(2)" fill="{TINTA}" stroke="{TINTA}" '
+                f'stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{ICONE[k]}"/></g>')
+
     def cena(L, em_pe):
-        T8, faixa, e = 8 * L, 8 * L + 41, L / 100
-        o = (f'<path fill="{TINTA}" d="M-34-7h16v{T8 + 14}h-16z"/><g transform="translate(-34 {T8 + 7}) scale(1 -1)"><path class="bar" fill="{PAPEL}" d="M0 0h16v{T8 + 14}H0z"/></g>'
-             f'<path fill="none" stroke="#7a5cc9" stroke-width="2" d="M-34-7h16v{T8 + 14}h-16z"/>' + tabuleiro(chess.Board(None), [], L, "claro", "z")[0])
+        T8, e = 8 * L, L / 100
+        # no celular a barra de avaliação fica deitada embaixo, e o tabuleiro ganha a largura da tela
+        faixa, x0 = (T8 + 14, 27) if em_pe else (T8 + 41, 0)
+        o = tabuleiro(chess.Board(None), [], L, "claro", "z")[0]
+        if em_pe:
+            o += (f'<path fill="{TINTA}" d="M-7 {T8 + 73}h{T8 + 14}v16h-{T8 + 14}z"/><g transform="translate(-7 {T8 + 73})"><path class="barra" fill="{PAPEL}" d="M0 0h{T8 + 14}v16H0z"/></g>'
+                  f'<path fill="none" stroke="#7a5cc9" stroke-width="2" d="M-7 {T8 + 73}h{T8 + 14}v16h-{T8 + 14}z"/>')
+        else:
+            o += (f'<path fill="{TINTA}" d="M-34-7h16v{T8 + 14}h-16z"/><g transform="translate(-34 {T8 + 7}) scale(1 -1)"><path class="bar" fill="{PAPEL}" d="M0 0h16v{T8 + 14}H0z"/></g>'
+                  f'<path fill="none" stroke="#7a5cc9" stroke-width="2" d="M-34-7h16v{T8 + 14}h-16z"/>')
         for n in range(1, N + 1):
             m = posicao(n - 1).parse_san(SANS[n - 1])
             o += f'<path class="e e{n}" fill="{SOL}" fill-opacity=".7" d="' + "".join("M{} {}h{L}v{L}h-{L}z".format(*xy(q, L), L=L) for q in (m.from_square, m.to_square)) + '"/>'
@@ -323,30 +393,30 @@ def navegavel():
         o += f'<g transform="scale({e})" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">'
         for i, (q, sq) in enumerate(pecas):
             cor = f'fill="{PAPEL}" stroke="{TINTA}"' if q.color else f'fill="{TINTA}" stroke="#efe9fd"'
-            o += '<g class="pc p{}"><g transform="translate({} {})" {}>{}</g></g>'.format(i, *xy(sq, 100), cor, PECAS[q.symbol().lower()])
-        o += "</g>" + caixa(-67, faixa, 1) + caixa(T8 + 21, faixa, 0)
-        lado = ""
-        esc = 1.35 if em_pe else 1
+            o += '<g class="pc p{}"><g transform="translate({} {})" {}>{}</g></g>'.format(i, *xy(sq, 100), cor, usa(q.symbol().lower(), lambda q=q: PECAS[q.symbol().lower()]))
+        cima, baixo = (-65, T8 + 17) if em_pe else (-67, T8 + 21)
+        o += f'</g><g transform="translate({x0})">' + caixa(cima, faixa, 1) + caixa(baixo, faixa, 0) + "</g>"
+        w, h, vao = (133, 96, 145) if em_pe else (134, 84, 146)
+        lado, yb = "", 176 if em_pe else 190
         for n in range(N + 1):
             x = DADOS[n - 1] if n else None
             rel = x["relogio"] if n else [1500, 1500]
-            o += f'<g class="e e{n}">' + "".join(f'<g transform="translate({faixa - 146} {y})">{desenha_hora(letras, rel[c], n < N and n % 2 == c, rel[c] < 60)}</g>' for c, y in ((1, -67), (0, T8 + 21)))
+            o += f'<g class="e e{n}">'
+            for c, y in ((1, cima), (0, baixo)):
+                a = (rel[c], n < N and n % 2 == c, rel[c] < 60)
+                o += usa(a, lambda a=a: desenha_hora(letras, *a), f' x="{x0 + faixa - 146}" y="{y}"')
             if n >= 98:
                 o += decisivo(L, ("Lance 50", "vale o título") if n == 98 else ("Brilhante", "Karjakin abandona"), n == 98)
             if n:
                 o += selo(x["tipo"], posicao(n - 1).parse_san(x["san"]).to_square, L)
+            # tocar na metade direita do tabuleiro avança, na esquerda volta
+            for d, xm in ((max(0, n - 1), 0), (min(N, n + 1), T8 // 2)):
+                o += f'<a href="#n{d}" tabindex="-1" aria-hidden="true"><path fill="none" pointer-events="all" d="M{xm} 0h{T8 // 2}v{T8}h-{T8 // 2}z"/></a>'
             o += "</g>"
-            # texto do estado e botões
-            lado += f'<g class="e e{n}">' + letras(nome(n), 60, 0, 54, "currentColor", larg=75)
-            if n:
-                et, w = etiqueta(letras, x["tipo"], 74)
-                av = f"mate em {abs(x['mate'])}" if x["mate"] is not None else f"{x['cp'] / 100:+.1f}".replace(".", ",").replace("-", "−")
-                lado += et + letras(av, 27, w + 18, 104, "currentColor", 700, 88)
-            r = letras(recado(n), 27, 0, 152, "currentColor", 600, 88)
-            lado += f'<a href="{PERFIL}#um-lance-vale-o-t%C3%ADtulo-mundial"><path fill="none" pointer-events="all" d="M0 124h560v40H0z"/>{r}<path stroke="{SOL}" stroke-width="3" d="M0 162h{larg(recado(n), 27, 600, 88):.0f}"/></a>' if n == 98 else r
+            r = usa(("t", n), lambda n=n: texto(n))
+            lado += f'<g class="e e{n}">' + (f'{r}<a href="{PERFIL}#um-lance-vale-o-t%C3%ADtulo-mundial"><path fill="none" pointer-events="all" d="M0 124h560v40H0z"/><path stroke="{SOL}" stroke-width="3" d="M0 162h{larg(recado(n), 27, 600, 88):.0f}"/></a>' if n == 98 else r)
             for j, (k, d) in enumerate(zip(ICONE, (0, max(0, n - 1), min(N, n + 1), N))):
-                lado += (f'<a href="#n{d}" aria-label="{k}"><g transform="translate({j * 146} 190)"><rect width="134" height="84" rx="42" fill="{SOL}"/><g transform="translate(43 18) scale(2)" fill="{TINTA}" stroke="{TINTA}" '
-                         f'stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{ICONE[k]}"/></g></g></a>')
+                lado += f'<a href="#n{d}" aria-label="{k}">' + usa((k, em_pe), lambda k=k: tecla(k, w, h), f' x="{j * vao}" y="{yb}"') + "</a>"
             lado += "</g>"
         if not em_pe:  # lista de lances; no celular os alvos ficariam pequenos demais para o dedo
             for n in range(1, N + 1):
@@ -358,15 +428,18 @@ def navegavel():
                 san = san.replace("O", "0")
                 lado += (f'<a href="#n{n}" aria-label="{nome(n) if n < N else "Lance 50"}"><path fill="none" pointer-events="all" d="M{x - 3} {y}h45v27h-45z"/><path class="e e{n}" fill="{SOL}" fill-opacity=".45" d="M{x - 3} {y}h44v26h-44z"/>'
                          + letras(san, 18, x, y + 19, "currentColor", 700, 75) + "</a>")
-        volta = lambda y: f'<a href="{PERFIL}"><path fill="none" pointer-events="all" d="M0 {y - 28}h260v42H0z"/>' + letras("Voltar ao perfil", 25, 0, y, "currentColor", 700, 88) + f'<path stroke="{SOL}" stroke-width="3" d="M0 {y + 8}h{larg("Voltar ao perfil", 25, 700, 88):.0f}"/></a>'
+        wv = larg("Voltar ao perfil", 25, 700, 88)
+        volta = lambda x, y: (f'<a href="{PERFIL}"><path fill="none" pointer-events="all" d="M{x - 12:.0f} {y - 40}h{wv + 24:.0f}v64h-{wv + 24:.0f}z"/>' + letras("Voltar ao perfil", 25, x, y, "currentColor", 700, 88)
+                              + f'<path stroke="{SOL}" stroke-width="3" d="M{x:.0f} {y + 8}h{wv:.0f}"/></a>')
         if em_pe:
-            return f'<svg class="em-pe" viewBox="0 0 650 1130"><g transform="translate(56 92)">{o}</g><g transform="translate(35 772)">{lado}{volta(330)}</g></svg>'
-        return f'<svg class="deitado" viewBox="0 0 1280 700"><g transform="translate(66 102)">{o}</g><g transform="translate(656 30)">{lado}{volta(638)}</g></svg>'
+            return f'<svg class="em-pe" viewBox="0 0 600 1030"><g transform="translate(16 73)">{o}</g><g transform="translate(16 742)">{lado}{volta(568 - wv, 42)}</g></svg>'
+        return f'<svg class="deitado" viewBox="0 0 1280 700"><g transform="translate(66 102)">{o}</g><g transform="translate(656 30)">{lado}{volta(0, 638)}</g></svg>'
 
-    corpo = cena(62, False) + cena(72, True)
+    corpo = cena(62, False) + cena(71, True)
     alvos = "".join(f'<g id="n{n}"/>' for n in range(N + 1))
+    comum = "".join(f'<g id="{i}">{d}</g>' for i, d in pronto.values())
     (SAI / "partida.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%"><title>Carlsen x Karjakin, 2016, lance a lance</title>'
-                                     f"<style>{css}</style>{alvos}<rect class=\"fundo\" width=\"100%\" height=\"100%\"/>{letras.defs()}<defs>{selos()}</defs>{corpo}</svg>\n")
+                                     f"<style>{css}</style>{alvos}<rect class=\"fundo\" width=\"100%\" height=\"100%\"/>{letras.defs()}<defs>{selos()}{comum}</defs>{corpo}</svg>\n")
 
 
 def abertura():
@@ -472,7 +545,7 @@ def respostas():
     for nome, peca, txt in (("dama-h6", "q", "Dama em h6, entregando a dama"), ("torre-f7", "r", "Torre captura em f7"), ("dama-d6", "q", "Dama captura em d6")):
         for tema, c in TEMAS.items():
             svg(f"lance-{nome}-{tema}.svg", 560, 72,
-                f'<rect width="560" height="72" rx="12" fill="{c["botao"]}"/><path fill="{c["casa2"]}" d="M12 0h60v72H12a12 12 0 0 1-12-12V12A12 12 0 0 1 12 0z"/>'
+                f'<rect width="560" height="72" rx="12" fill="{c["botao"]}"/><path fill="{c["tecla"]}" d="M12 0h60v72H12a12 12 0 0 1-12-12V12A12 12 0 0 1 12 0z"/>'
                 f'<g transform="translate(7 6) scale(.59)" fill="{PAPEL}" stroke="{TINTA}" stroke-width="4" stroke-linejoin="round">{PECAS[peca]}</g>'
                 + t(txt, 29, 92, 46, c["texto"], peso=700, larg=88), txt)
 
@@ -493,7 +566,7 @@ FERRAMENTAS = [
     ("b", "mcp", "MCP"), ("d", "dax", "DAX"),
 ]
 CL, CA, COLS, FILAS, PARADAS = 89, 88, 14, 8, 12  # largura e altura da casa; colunas; fileiras do quadro que anda e do parado
-SEMENTE = 66  # escolhida com ferramentas/sorteio.py, que compara centenas de partidas
+SEMENTE = 118  # escolhida com ferramentas/sorteio.py, que compara centenas de partidas
 
 
 def medidas(casas, forma):
@@ -512,11 +585,9 @@ def cabe(nome, forma, casas):
     return medidas(casas, forma)[0] >= largura(nome) * .88
 
 
-def fatias(quem, forma, casas, alto):
-    """Desenho da peça em fatias {fileira: svg} e emendas {fileira de baixo: svg}: quando uma fileira some, a peça é cortada."""
-    (g, s, nome), r = quem, 3
-    cor, ct = GRUPOS[g]
-    casas, topo = set(casas), lambda y: (alto - 1 - y) * CA
+def corpo_da_peca(cor, casas, alto):
+    """Fundo da peça em fatias {fileira: svg} e emendas {fileira de baixo: svg}: quando uma fileira some, a peça é cortada."""
+    r, casas, topo = 3, set(casas), lambda y: (alto - 1 - y) * CA
     fundo, emenda = {}, {}
     for y in {y for _, y in casas}:
         xs = [x for x, b in casas if b == y]  # em toda peça, cada fileira é contínua
@@ -524,21 +595,30 @@ def fatias(quem, forma, casas, alto):
         ac = [x for x in xs if (x, y + 1) in casas]
         if ac:
             emenda[y] = f'<path fill="{cor}" d="M{min(ac) * CL + r} {topo(y) - 13}h{len(ac) * CL - 2 * r}v26h-{len(ac) * CL - 2 * r}z"/>'
-    espaco, junto = medidas(casas, forma)
-    w, f = largura(nome), tetris.faixa(casas)
-    k = min(1, espaco / w)
-    (x0, y0), n = f[0], len(f)
-    tx = (x0 + n / 2) * CL
-    if junto:
-        ix, y1, tx = tx - w * k / 2 - 7, y0, tx + 31
-        ix = tx - w * k / 2 - 38
-    else:
-        fora = [c for c in casas if c not in f]
-        ix, y1 = min(fora, key=lambda c: (abs(c[1] - y0), abs((c[0] + .5) * CL - tx)))
-        ix = tx if forma == "O" else (ix + .5) * CL
-    fundo[y1] += f'<use href="#i{s}" x="{ix - 24:.0f}" y="{topo(y1) + CA / 2 - 24:.0f}" color="{ct}" fill="{ct}"/>'
-    fundo[y0] += f'<use href="#n{s}" transform="translate({tx:.0f} {topo(y0) + CA / 2 + 15 * k:.0f}) scale({k:.2f})" fill="{ct}"/>'
     return fundo, emenda
+
+
+def rotulos(quem, casas, alto, minimo=.7):
+    """[(fileira, casas que ocupa, svg)] do nome e do símbolo. O nome fica na faixa mais larga; se não couber, vai só o símbolo."""
+    g, s, nome = quem
+    ct, casas, w = GRUPOS[g][1], set(casas), largura(nome)
+    meio = lambda y: (alto - 1 - y) * CA + CA / 2
+    f = tetris.faixa(casas)
+    (x0, y0), n = f[0], len(f)
+    tx, fora = (x0 + n / 2) * CL, [c for c in casas if c not in f]
+    icone = lambda x, y: f'<use href="#i{s}" x="{x - 24:.0f}" y="{meio(y) - 24:.0f}" color="{ct}" fill="{ct}"/>'
+    escreve = lambda x, k: f'<use href="#n{s}" transform="translate({x:.0f} {meio(y0) + 15 * k:.0f}) scale({k:.2f})" fill="{ct}"/>'
+    k = min(1, (n * CL - (14 if n == 1 else 24)) / w)
+    if not fora:  # pedaço de uma fileira só: os dois lado a lado, ou o nome, ou o símbolo
+        lado = min(1, (n * CL - 86) / w)
+        if lado >= .88 and s != "dotnet":  # o símbolo do .NET é o próprio nome escrito
+            return [(y0, f, icone(tx - w * lado / 2 - 7, y0) + escreve(tx + 31, lado))]
+        return [(y0, f, escreve(tx, k) if k >= minimo else icone(tx, y0))]
+    if k < minimo:
+        return [(y0, f, icone(tx, y0))]
+    x1, y1 = min(sorted(fora), key=lambda c: (abs(c[1] - y0), abs((c[0] + .5) * CL - tx)))
+    dupla = [c for c in fora if c[1] == y1] if len(fora) == 2 and {x for x, y in fora if y == y1} == {x for x, _ in f} else [(x1, y1)]
+    return [(y0, f, escreve(tx, k)), (y1, dupla, icone(sum(x + .5 for x, _ in dupla) / len(dupla) * CL, y1))]
 
 
 def stack():
@@ -549,58 +629,103 @@ def stack():
 
     # quadro que anda: uma partida sorteada, com a hora em que cada peça cai e cada fileira some
     jogo = tetris.partida(list(quem), cabe, COLS, FILAS, 2, SEMENTE)
-    CAI, hora, eventos, quedas = .42, .3, [], []
-    for *_, cs, somem in jogo:
+    CAI, BRILHO, hora, quedas, cortes = .42, .34, .3, [], []  # cortes: (peça que causou, hora, alturas que somem, descidas, duração)
+    for i, (*_, etapas) in enumerate(jogo):
         quedas.append(hora)
-        if somem:
-            eventos.append((len(quedas) - 1, hora + CAI, somem))
-        hora += .95 if somem else .54
+        t0 = hora + CAI
+        for somem, desce in etapas:
+            dura = .2 + .06 * max(desce.values(), default=0)
+            cortes.append((i, t0, somem, desce, dura))
+            t0 += BRILHO + dura + .05
+        hora = max(hora + .54, t0 + (.05 if etapas else 0))
     total = hora + .5
-    pc = lambda s: f"{s / total * 100:.2f}%"
-    # começa a mostrar perto do meio, com o quadro cheio e uma fileira prestes a sumir
-    casas_em = [0]
-    for *_, somem in jogo:
-        casas_em.append(casas_em[-1] + 4 - COLS * len(somem))
-    zero = quedas[max((e[0] for e in eventos if len(jogo) * .2 < e[0] < len(jogo) * .8), key=lambda i: casas_em[i])] - 1.5
+    pc = lambda s: f"{s / total * 100:.2f}%".replace(".00%", "%")
+
+    # vida de cada fatia: [(hora, duração, quanto desce)] e a hora em que some
+    vida, altura = {}, {}
+    for i, (*_, cs, _) in enumerate(jogo):
+        for y in {y for _, y in cs}:
+            vida[i, y], altura[i, y] = [[], None], y
+    for i, t0, somem, desce, dura in cortes:
+        for k in vida:
+            if k[0] <= i and vida[k][1] is None and altura[k] in somem:
+                vida[k][1] = t0 + BRILHO - .06
+        for k, n in desce.items():
+            vida[k][0].append((t0 + BRILHO, dura, n))
+            altura[k] -= n
+    assert all(v[1] for v in vida.values())
+
+    # começa a mostrar com o quadro cheio, pouco antes de uma fileira sumir
+    ocupa = [sum(4 for q in quedas if q < t0) - sum(COLS * len(c[2]) for c in cortes if c[1] < t0) for _, t0, *_ in cortes]
+    zero = cortes[max(range(len(cortes)), key=lambda n: ocupa[n])][1] - 2
     classes, regras = {}, []
 
-    def caminho(i, y, corta=()):
-        """Classe com a vida de uma fatia: cai, desce quando algo some embaixo e some com a própria fileira."""
-        q, d, ini, visto = [], 0, quedas[i], None
-        alto = (FILAS + 1) * CA
-        q.append(f"0%,{pc(ini)}{{transform:translateY(-{alto}px);opacity:1;animation-timing-function:cubic-bezier(.45,.1,.9,.6)}}{pc(ini + CAI)}{{transform:none}}")
-        base = (0, 1) if zero > ini + CAI else (-alto, 1)
-        for j, t0, somem in eventos:
-            if j < i:
-                continue
-            if y in somem or any(c in somem for c in corta):
-                q.append(f"{pc(t0 + .3)}{{transform:translateY({d}px);opacity:1}}{pc(t0 + .36)},100%{{transform:translateY({d}px);opacity:0}}")
-                if t0 + .3 < zero:
-                    base = (d, 0)
+    def caminho(k, nasce=None, morre=None):
+        """Classe com a vida de um desenho preso à fatia k: cai, desce com ela e some. Rótulo novo aparece quando a peça é cortada."""
+        i, (desce, some) = k[0], vida[k]
+        some, d, alto = min(some, morre or some), 0, (FILAS + 1) * CA
+        if nasce:
+            q, base = f"0%{{transform:none;opacity:0}}{pc(nasce)}{{opacity:0}}{pc(nasce + .12)}{{opacity:1}}", (0, int(zero > nasce))
+        else:
+            q = f"0%,{pc(quedas[i])}{{transform:translateY(-{alto}px);opacity:1;animation-timing-function:cubic-bezier(.45,.1,.9,.6)}}{pc(quedas[i] + CAI)}{{transform:none}}"
+            base = (0, 1) if zero > quedas[i] + CAI else (-alto, 1)
+        for t0, dura, n in desce:
+            if t0 >= some:
                 break
-            n = sum(v < y for v in somem)
-            if n:
-                q.append(f"{pc(t0 + .38)}{{transform:translateY({d}px)}}{pc(t0 + .52)}{{transform:translateY({d + n * CA}px)}}")
-                d, y, corta = d + n * CA, y - n, [c - n for c in corta]
-                if t0 + .5 < zero:
-                    base = (d, 1)
-        k = "".join(q)
-        if k not in classes:
-            c = classes[k] = f"q{len(classes)}"
-            regras.append(f".{c}{{transform:translateY({base[0]}px);opacity:{base[1]};animation:{c} {total:.2f}s -{zero:.2f}s infinite}}@keyframes {c}{{{k}}}")
-        return classes[k]
+            q += f"{pc(t0)}{{transform:translateY({d}px);animation-timing-function:cubic-bezier(.5,.05,.6,1)}}{pc(t0 + dura)}{{transform:translateY({d + n * CA}px)}}"
+            d += n * CA
+            if t0 < zero:
+                base = (d, base[1])
+        q += f"{pc(some)}{{transform:translateY({d}px);opacity:1}}{pc(some + .06)},100%{{transform:translateY({d}px);opacity:0}}"
+        if some < zero:
+            base = (d, 0)
+        if q not in classes:
+            c = classes[q] = f"q{len(classes)}"
+            regras.append(f".{c}{{transform:translateY({base[0]}px);opacity:{base[1]};animation-name:{c}}}@keyframes {c}{{{q}}}")
+        return classes[q]
 
     baixo = cima = ""
     for i, (nome, forma, cs, _) in enumerate(jogo):
-        fundo, emenda = fatias(quem[nome], forma, cs, FILAS)
+        fundo, emenda = corpo_da_peca(GRUPOS[quem[nome][0]][0], cs, FILAS)
+        ys = sorted(fundo)
         for y, d in emenda.items():
-            baixo += f'<g class="{caminho(i, y, [y + 1])}">{d}</g>'
+            baixo += f'<g class="a {caminho((i, y), None, vida[i, y + 1][1])}">{d}</g>'
         for y, d in fundo.items():
-            cima += f'<g class="{caminho(i, y)}">{d}</g>'
-    for n, (_, t0, somem) in enumerate(eventos):
+            cima += f'<g class="a {caminho((i, y))}">{d}</g>'
+        # rótulos: a cada corte, o pedaço que perdeu o nome ou o símbolo ganha outro
+        horas = sorted({vida[i, y][1] for y in ys})
+        vivos = [[y, set(f), d, None] for y, f, d in rotulos(quem[nome], cs, FILAS)]
+        for h in horas:
+            resto = [y for y in ys if vida[i, y][1] > h]
+            grupos = []
+            for y in resto:
+                if grupos and grupos[-1][-1] == y - 1:
+                    grupos[-1].append(y)
+                else:
+                    grupos.append([y])
+            ficam = []
+            for v in vivos:
+                if v[0] in resto:
+                    ficam.append(v)
+                else:
+                    cima += f'<g class="a {caminho((i, v[0]), v[3])}">{v[2]}</g>'
+            for g in grupos:
+                tem = [v for v in ficam if v[0] in g]
+                novo = rotulos(quem[nome], [(x, y) for x, y in cs if y in g], FILAS)
+                # quem ainda tem o nome fica como está; sem nome, troca o símbolo pelo nome se ele couber
+                if any("#n" in v[2] for v in tem) or (tem and not any("#n" in d for *_, d in novo)):
+                    continue
+                for v in tem:
+                    cima += f'<g class="a {caminho((i, v[0]), v[3], h)}">{v[2]}</g>'
+                    ficam.remove(v)
+                ficam += [[y, set(f), d, h] for y, f, d in novo]
+            vivos = ficam
+        assert not vivos
+    for n, (_, t0, somem, *_) in enumerate(cortes):
         for y in somem:
-            cima += f'<path class="f{n}" fill="#fff" d="M0 {(FILAS - 1 - y) * CA + 3}h{COLS * CL}v{CA - 6}H0z"/>'
-        regras.append(f".f{n}{{opacity:0;animation:f{n} {total:.2f}s -{zero:.2f}s infinite}}@keyframes f{n}{{0%,{pc(t0)}{{opacity:0}}{pc(t0 + .07)}{{opacity:.9}}{pc(t0 + .16)}{{opacity:.15}}{pc(t0 + .27)}{{opacity:.95}}{pc(t0 + .38)},100%{{opacity:0}}}}")
+            cima += f'<path class="a f{n}" fill="#fff" d="M0 {(FILAS - 1 - y) * CA + 3}h{COLS * CL}v{CA - 6}H0z"/>'
+        regras.append(f".f{n}{{opacity:0;animation-name:f{n}}}@keyframes f{n}{{0%,{pc(t0)}{{opacity:0}}{pc(t0 + .07)}{{opacity:.9}}{pc(t0 + .15)}{{opacity:.15}}{pc(t0 + .25)}{{opacity:.95}}{pc(t0 + .36)},100%{{opacity:0}}}}")
+    regras.insert(0, f".a{{animation:{total:.2f}s -{zero:.2f}s infinite}}")
 
     # quadro parado: todas de uma vez; as do alto caem quando ele abre
     sorte, ordem, par = random.Random(SEMENTE), None, None
@@ -610,9 +735,10 @@ def stack():
         par = ordem and tetris.distribui(ps, list(quem), cabe, {}, sorte)
     parado = ""
     for j, i in enumerate(ordem):
-        fundo, emenda = fatias(quem[par[i]], *ps[i], PARADAS)
+        fundo, emenda = corpo_da_peca(GRUPOS[quem[par[i]][0]][0], ps[i][1], PARADAS)
+        escrito = "".join(d for *_, d in rotulos(quem[par[i]], ps[i][1], PARADAS))
         atraso = f' class="c" style="animation-delay:{(j - 24) * .07:.2f}s"' if j >= 24 else ""
-        parado += f'<g{atraso}>{"".join(emenda.values())}{"".join(fundo.values())}</g>'
+        parado += f'<g{atraso}>{"".join(emenda.values())}{"".join(fundo.values())}{escrito}</g>'
     cresce = ".c{animation:c .5s cubic-bezier(.5,0,.9,.6) both}@keyframes c{from{transform:translateY(-1100px)}to{transform:none}}"
     for tema, c in TEMAS.items():
         for nome, corpo, css, filas in (("stack", baixo + cima, "".join(regras), FILAS), ("stack-completa", parado, cresce, PARADAS)):

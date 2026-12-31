@@ -86,23 +86,86 @@ def distribui(pecas, nomes, cabe, evita, sorte):
     return par if all(acha(n, set()) for n in sorted(nomes, key=lambda n: len(ops[n]))) else None
 
 
+class Quadro:
+    """O que já caiu, em pedaços: {(peça, fileira original): [colunas, altura atual]} e a lista de pedaços, cada um com suas fileiras."""
+
+    def __init__(self, colunas):
+        self.colunas, self.fatias, self.pedacos = colunas, {}, []
+
+    def casas(self):
+        return {(x, y): k for k, (xs, y) in self.fatias.items() for x in xs}
+
+    def pousa(self, i, casas):
+        """Coloca a peça e devolve as etapas: (alturas que somem, {(peça, fileira original): quanto desce})."""
+        ys = sorted({y for _, y in casas})
+        for y in ys:
+            self.fatias[i, y] = [[x for x, b in casas if b == y], y]
+        self.pedacos.append([(i, y) for y in ys])
+        etapas = []
+        while True:
+            ocupa = self.casas()
+            somem = [y for y in sorted({y for _, y in ocupa}) if all((x, y) in ocupa for x in range(self.colunas))]
+            if not somem:
+                return etapas
+            for k in [k for k, (_, y) in self.fatias.items() if y in somem]:
+                del self.fatias[k]
+            # a peça cortada no meio vira dois pedaços, e cada um passa a cair por conta própria
+            novos = []
+            for p in self.pedacos:
+                atual = []
+                for k in p:
+                    if k in self.fatias:
+                        atual.append(k)
+                    elif atual:
+                        novos.append(atual)
+                        atual = []
+                if atual:
+                    novos.append(atual)
+            self.pedacos = novos
+            etapas.append((somem, self.gravidade()))
+
+    def ensaia(self, casas):
+        """Quantos pedaços soltos cairiam além das fileiras que somem, se a peça pousasse aqui. Não altera o quadro."""
+        q = Quadro(self.colunas)
+        q.fatias, q.pedacos = {k: v[:] for k, v in self.fatias.items()}, self.pedacos[:]
+        y0 = {k: v[1] for k, v in q.fatias.items()}
+        somem, desce = q.pousa(-1, casas)[0]
+        return sum(n > sum(b < y0[k] for b in somem) for k, n in desce.items() if k in y0)
+
+    def gravidade(self):
+        """Tudo que não está apoiado, direto ou por outro pedaço, até o chão desce uma casa por vez."""
+        desceu = {}
+        while True:
+            ocupa = self.casas()
+            dono = {k: n for n, p in enumerate(self.pedacos) for k in p}
+            firme, novo = set(), True
+            while novo:
+                novo = False
+                for n, p in enumerate(self.pedacos):
+                    if n not in firme and any(y == 0 or dono.get(ocupa.get((x, y - 1))) in firme for k in p for xs, y in [self.fatias[k]] for x in xs):
+                        firme.add(n)
+                        novo = True
+            soltos = [k for n, p in enumerate(self.pedacos) if n not in firme for k in p]
+            if not soltos:
+                return desceu
+            for k in soltos:
+                self.fatias[k][1] -= 1
+                desceu[k] = desceu.get(k, 0) + 1
+
+
 def partida(nomes, cabe, colunas, fileiras, rodadas, semente):
-    """[(nome, formato, casas, fileiras que somem)] ou None se o sorteio não fechou."""
+    """[(nome, formato, casas, etapas de Quadro.pousa)] ou None se o sorteio não fechou."""
     sorte = random.Random(semente)
     total = len(nomes) * rodadas
     alvo = total * 4 // colunas
     assert total * 4 % colunas == 0
     fila = [n for _ in range(rodadas) for n in sorte.sample(nomes, len(nomes))]
-    cheio, usados, jogo, limpas, vao, folga = set(), {}, [], 0, sorte.randrange(colunas), 7
+    quadro, usados, jogo, limpas, vao, folga = Quadro(colunas), {}, [], 0, sorte.randrange(colunas), 7
 
-    def pousa(cs):
-        nonlocal cheio
-        cheio |= set(cs)
-        somem = [y for y in {y for _, y in cs} if all((x, y) in cheio for x in range(colunas))]
-        cheio = {(x, y - sum(s < y for s in somem)) for x, y in cheio if y not in somem}
-        return sorted(somem)
+    conta = lambda etapas: sum(len(somem) for somem, _ in etapas)
 
     while fila:
+        cheio = set(quadro.casas())
         alt = [max([y + 1 for a, y in cheio if a == x], default=0) for x in range(colunas)]
         falta = alvo - limpas
         # fim: o que falta para completar as fileiras é dividido nas peças que restam
@@ -116,10 +179,10 @@ def partida(nomes, cabe, colunas, fileiras, rodadas, semente):
                     baixa = 0
                     for i in ordem:
                         cs = [(x, y - baixa) for x, y in ps[i][1]]
-                        somem = pousa(cs)
-                        baixa += len(somem)
-                        jogo.append((par[i], ps[i][0], cs, somem))
-                    assert not cheio
+                        etapas = quadro.pousa(len(jogo), cs)
+                        baixa += conta(etapas)
+                        jogo.append((par[i], ps[i][0], cs, etapas))
+                    assert not quadro.fatias
                     return jogo
         if falta < fileiras - 1:
             return None
@@ -142,6 +205,8 @@ def partida(nomes, cabe, colunas, fileiras, rodadas, semente):
                     cheias = len(novo) / colunas
                     nota = (-folga * tampa - 1.1 * h[vao] - .55 * ondas - .25 * topo - .15 * k + sorte.gauss(0, 1.6)
                             + ((0, 4, 5, 1, -5) if cheias > 4.6 else (0, -4, -8, -12, -16))[len(somem)])
+                    if somem:
+                        nota += 6 * min(2, quadro.ensaia(cs))
                     if melhor is None or nota > melhor[0]:
                         melhor = nota, nome, forma, cs
         if melhor is None:
@@ -149,20 +214,20 @@ def partida(nomes, cabe, colunas, fileiras, rodadas, semente):
         _, nome, forma, cs = melhor
         fila.remove(nome)
         usados.setdefault(nome, set()).add(forma)
-        somem = pousa(cs)
-        if somem:  # o próximo vão a deixar aberto muda de lugar, e às vezes vale tampar um buraco
-            vao, folga = sorte.randrange(colunas), sorte.choice((3, 7, 7))
-        limpas += len(somem)
-        jogo.append((nome, forma, cs, somem))
+        etapas = quadro.pousa(len(jogo), cs)
+        if etapas:  # o próximo vão a deixar aberto muda de lugar, e às vezes vale tampar um buraco
+            vao, folga = sorte.randrange(colunas), sorte.choice((1.5, 3, 7))
+        limpas += conta(etapas)
+        jogo.append((nome, forma, cs, etapas))
     return None
 
 
 def variedade(jogo, colunas):
     """Quanto maior, menos a partida parece ensaiada: fileiras somem em pontos, alturas e quantidades diferentes."""
-    fim = [(sum(x for x, _ in cs) / 4, min(s), len(s)) for _, _, cs, s in jogo if s]
+    fim = [(sum(x for x, _ in cs) / 4, min(e[0][0]), len(e[0][0])) for _, _, cs, e in jogo if e]
     lados = [sum(int(x * 4 / colunas) == q for x, _, _ in fim) for q in range(4)]
     saltos = sum(abs(a[0] - b[0]) for a, b in zip(fim, fim[1:])) / max(1, len(fim) - 1)
-    return min(lados) * 3 - max(lados) + saltos + len(fim) * .6 + sum(y > 0 for _, y, _ in fim) + len({n for *_, n in fim}) * 1.5
+    return min(lados) * 3 - max(lados) + saltos + len(fim) * .6 + sum(y > 0 for _, y, _ in fim) + len({n for *_, n in fim}) * 1.5 + 2 * sum(len(e) > 1 for *_, e in jogo)
 
 
 def sorteia(nomes, cabe, colunas, fileiras, rodadas, sementes):
