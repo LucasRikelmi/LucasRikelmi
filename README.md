@@ -17,7 +17,7 @@ A partida lá em cima é a última do desempate do Mundial de 2016. Ela para aqu
 
 **Clique em um lance para ver no tabuleiro.**
 
-<details>
+<details name="lance">
 <summary><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/lance-torre-f7-escuro.svg"><img src="imagens/lance-torre-f7-claro.svg" width="300" alt="Torre captura em f7"></picture></summary>
 <br>
 
@@ -27,7 +27,7 @@ A partida lá em cima é a última do desempate do Mundial de 2016. Ela para aqu
 
 </details>
 
-<details>
+<details name="lance">
 <summary><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/lance-dama-h6-escuro.svg"><img src="imagens/lance-dama-h6-claro.svg" width="300" alt="Dama em h6, entregando a dama"></picture></summary>
 <br>
 
@@ -37,7 +37,7 @@ A partida lá em cima é a última do desempate do Mundial de 2016. Ela para aqu
 
 </details>
 
-<details>
+<details name="lance">
 <summary><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/lance-dama-d6-escuro.svg"><img src="imagens/lance-dama-d6-claro.svg" width="300" alt="Dama captura em d6"></picture></summary>
 <br>
 
@@ -53,7 +53,7 @@ A partida lá em cima é a última do desempate do Mundial de 2016. Ela para aqu
 
 ## O que eu construí
 
-<a href="https://candeia.lucasrikelmi.dev/exemplo/"><img src="imagens/candeia.webp" align="right" width="350" alt="Tela do projeto Candeia"></a>
+<a href="https://candeia.lucasrikelmi.dev/exemplo/"><img src="imagens/candeia.webp" align="right" width="420" alt="Tela do projeto Candeia"></a>
 
 ### Candeia
 
@@ -67,7 +67,7 @@ Biblioteca no npm que transforma endereço brasileiro em latitude e longitude. O
 
 <br clear="both">
 
-<a href="https://locadora.lucasrikelmi.dev"><img src="imagens/locadora.webp" align="right" width="350" alt="Tela do projeto Locadora"></a>
+<a href="https://locadora.lucasrikelmi.dev"><img src="imagens/locadora.webp" align="right" width="420" alt="Tela do projeto Locadora"></a>
 
 ### Locadora
 
@@ -81,7 +81,7 @@ Sistema de aluguel de carros com API em Spring Boot e telas em React, publicado 
 
 <br clear="both">
 
-<a href="https://simulador.lucasrikelmi.dev/"><img src="imagens/simulador.webp" align="right" width="350" alt="Tela do projeto Simulador RV32"></a>
+<a href="https://simulador.lucasrikelmi.dev/"><img src="imagens/simulador.webp" align="right" width="420" alt="Tela do projeto Simulador RV32"></a>
 
 ### Simulador RV32
 
@@ -95,7 +95,7 @@ Roda assembly RISC-V no navegador e conta onde cada ciclo é gasto: cache, barra
 
 <br clear="both">
 
-<a href="https://lucasrikelmi.dev/lab/cnefe/"><img src="imagens/brasil.webp" align="right" width="350" alt="Tela do projeto Censo em mapa"></a>
+<a href="https://lucasrikelmi.dev/lab/cnefe/"><img src="imagens/brasil.webp" align="right" width="420" alt="Tela do projeto Censo em mapa"></a>
 
 ### Censo em mapa
 
@@ -109,7 +109,7 @@ Um pipeline agrupa o cadastro de endereços do Censo por município. O resultado
 
 <br clear="both">
 
-<a href="https://lucasrikelmi.github.io/benigno-gestao-competencias/"><img src="imagens/benigno.webp" align="right" width="350" alt="Tela do projeto Benigno"></a>
+<a href="https://lucasrikelmi.github.io/benigno-gestao-competencias/"><img src="imagens/benigno.webp" align="right" width="420" alt="Tela do projeto Benigno"></a>
 
 ### Benigno
 
@@ -121,7 +121,7 @@ Acompanhamento semanal de humor e metas, com cinco perfis de acesso e uma camada
 
 <br clear="both">
 
-<a href="https://lucasrikelmi.dev/demo/nexo/index.html"><img src="imagens/nexo.webp" align="right" width="350" alt="Tela do projeto NEXO"></a>
+<a href="https://lucasrikelmi.dev/demo/nexo/index.html"><img src="imagens/nexo.webp" align="right" width="420" alt="Tela do projeto NEXO"></a>
 
 ### NEXO
 
@@ -135,13 +135,21 @@ Gestão de visitas de campo que lê CSV de milhões de linhas sem travar a aba e
 
 ## Com o que eu trabalho
 
+<details name="stack" open>
+<summary><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/ver-tetris-escuro.svg"><img src="imagens/ver-tetris-claro.svg" height="42" alt="Ver as peças caindo"></picture></summary>
+<br>
+
 <picture><source media="(prefers-color-scheme: dark)" srcset="imagens/stack-escuro.svg"><img src="imagens/stack-claro.svg" width="100%" alt="Ferramentas da stack em peças que caem; cada linha completa some e dá lugar a outra. A lista em texto está logo abaixo"></picture>
 
-<details>
-<summary><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/ver-stack-escuro.svg"><img src="imagens/ver-stack-claro.svg" height="42" alt="Ver a stack completa"></picture></summary>
+</details>
+
+<details name="stack">
+<summary><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/ver-stack-escuro.svg"><img src="imagens/ver-stack-claro.svg" height="42" alt="Ver a stack completa, parada"></picture></summary>
 <br>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="imagens/stack-completa-escuro.svg"><img src="imagens/stack-completa-claro.svg" width="100%" alt="Todas as ferramentas em peças encaixadas; a lista em texto, com o projeto de cada uma, está logo abaixo"></picture>
+
+</details>
 
 - **Front-end:** React 19, TypeScript, Tailwind CSS, shadcn/ui, TanStack Query e Vite (Locadora); Angular 22 (Simulador); JavaScript, HTML e CSS sem framework (Candeia, Benigno, NEXO, Censo em mapa)
 - **Back-end:** Java 17, Spring Boot 3, Spring Security, JPA e Hibernate (Locadora); C# e .NET 10 ([servidor MCP do Candeia](https://github.com/LucasRikelmi/candeia-mcp)); Node.js e Python (Candeia)
@@ -150,5 +158,3 @@ Gestão de visitas de campo que lê CSV de milhões de linhas sem travar a aba e
 - **Testes e entrega:** JUnit 5, Testcontainers, Playwright, Docker e Azure (Locadora); Vitest (Locadora, Simulador); node:test (Candeia); GitHub Actions
 - **Baixo nível:** RISC-V, Assembly, cache, DMA e interrupções (Simulador)
 - **Experiência profissional:** Windows Server, suporte técnico, Excel e VBA
-
-</details>

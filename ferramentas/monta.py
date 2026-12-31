@@ -20,7 +20,7 @@ LANCES = [
     ("dama-d6", "Dama captura em d6", 'width="460"', "**Um peão a mais e um título a menos.** As pretas respondem com dama em g2, mate."),
 ]
 jogo = "\n\n".join(
-    f"<details>\n<summary>{fig('lance-' + k, alt, 'width="300"')}</summary>\n<br>\n\n{fig(k, 'Tabuleiro animado depois do lance: ' + alt, larg)}\n\n{txt}\n\n</details>"
+    f"<details name=\"lance\">\n<summary>{fig('lance-' + k, alt, 'width="300"')}</summary>\n<br>\n\n{fig(k, 'Tabuleiro animado depois do lance: ' + alt, larg)}\n\n{txt}\n\n</details>"
     for k, alt, larg, txt in LANCES)
 
 PROJETOS = [
@@ -47,7 +47,7 @@ blocos = []
 for k, nome, numero, texto, com, demo, cod in PROJETOS:
     ic = lambda n: fig(n, "", 'width="16" height="16"')
     ls = f'<a href="{demo}">{ic("abrir")} Abrir</a>' + (f' &nbsp; <a href="{cod}">{ic("github")} Código</a>' if cod else "")
-    blocos.append(f'<a href="{demo}"><img src="imagens/{k}.webp" align="right" width="350" alt="Tela do projeto {nome}"></a>\n\n### {nome}\n\n{numero}{texto}\n\n<i>{com}</i>\n\n<b>{ls}</b>\n\n<br clear="both">')
+    blocos.append(f'<a href="{demo}"><img src="imagens/{k}.webp" align="right" width="420" alt="Tela do projeto {nome}"></a>\n\n### {nome}\n\n{numero}{texto}\n\n<i>{com}</i>\n\n<b>{ls}</b>\n\n<br clear="both">')
 
 CAPA = ('<picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="imagens/abertura-celular-escuro.svg"><source media="(max-width: 600px)" srcset="imagens/abertura-celular-claro.svg">'
         '<source media="(prefers-color-scheme: dark)" srcset="imagens/abertura-escuro.svg"><img src="imagens/abertura-claro.svg" width="100%" '
@@ -81,13 +81,21 @@ A partida lá em cima é a última do desempate do Mundial de 2016. Ela para aqu
 
 ## Com o que eu trabalho
 
+<details name="stack" open>
+<summary>{fig("ver-tetris", "Ver as peças caindo", 'height="42"')}</summary>
+<br>
+
 {fig("stack", "Ferramentas da stack em peças que caem; cada linha completa some e dá lugar a outra. A lista em texto está logo abaixo", 'width="100%"')}
 
-<details>
-<summary>{fig("ver-stack", "Ver a stack completa", 'height="42"')}</summary>
+</details>
+
+<details name="stack">
+<summary>{fig("ver-stack", "Ver a stack completa, parada", 'height="42"')}</summary>
 <br>
 
 {fig("stack-completa", "Todas as ferramentas em peças encaixadas; a lista em texto, com o projeto de cada uma, está logo abaixo", 'width="100%"')}
+
+</details>
 
 - **Front-end:** React 19, TypeScript, Tailwind CSS, shadcn/ui, TanStack Query e Vite (Locadora); Angular 22 (Simulador); JavaScript, HTML e CSS sem framework (Candeia, Benigno, NEXO, Censo em mapa)
 - **Back-end:** Java 17, Spring Boot 3, Spring Security, JPA e Hibernate (Locadora); C# e .NET 10 ([servidor MCP do Candeia]({G}candeia-mcp)); Node.js e Python (Candeia)
@@ -95,8 +103,6 @@ A partida lá em cima é a última do desempate do Mundial de 2016. Ela para aqu
 - **Segurança:** JWT e BCrypt (Locadora); AES-256-GCM e Argon2id (NEXO); CTF, fora do trabalho
 - **Testes e entrega:** JUnit 5, Testcontainers, Playwright, Docker e Azure (Locadora); Vitest (Locadora, Simulador); node:test (Candeia); GitHub Actions
 - **Baixo nível:** RISC-V, Assembly, cache, DMA e interrupções (Simulador)
-- **Experiência profissional:** Windows Server, suporte técnico, Excel e VBA
-
-</details>"""
+- **Experiência profissional:** Windows Server, suporte técnico, Excel e VBA"""
 
 pathlib.Path("README.md").write_text(LEIAME + "\n")

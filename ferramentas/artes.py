@@ -97,6 +97,15 @@ def xy(c, L):
     return chess.square_file(c) * L, (7 - chess.square_rank(c)) * L
 
 
+def xeque(b, L):
+    """Casas em vermelho, da peça que dá o xeque até o rei. Vazio se não há xeque."""
+    if not b.is_check():
+        return ""
+    rei = b.king(b.turn)
+    casas = {rei}.union(*({q, *chess.SquareSet(chess.between(q, rei))} for q in b.checkers()))
+    return '<path fill="#fa412d" fill-opacity=".8" d="' + "".join("M{} {}h{L}v{L}h-{L}z".format(*xy(q, L), L=L) for q in sorted(casas)) + '"/>'
+
+
 def tabuleiro(b0, lances, L, tema, k, passo=1.4, pausa=6.0, inicio=.8, anda=.55):
     """Desenha a posição final e anima as peças desde b0. Devolve (corpo, css)."""
     c = TEMAS[tema]
@@ -104,7 +113,7 @@ def tabuleiro(b0, lances, L, tema, k, passo=1.4, pausa=6.0, inicio=.8, anda=.55)
     for s, p in b.piece_map().items():
         onde[s] = len(onde)
         mov[onde[s]] = [p, [(0, s)]]
-    lista = []
+    lista, xeques = [], []
     for i, san in enumerate(lances):
         m = b.parse_san(san)
         lista.append(m)
@@ -122,6 +131,8 @@ def tabuleiro(b0, lances, L, tema, k, passo=1.4, pausa=6.0, inicio=.8, anda=.55)
         onde[m.to_square] = n
         mov[n][1].append((ini, m.to_square))
         b.push(m)
+        if b.is_check():
+            xeques.append((i, xeque(b, L)))
     total = inicio + len(lances) * passo + pausa
     pc = lambda s: f"{s / total * 100:.2f}%"
     o = f'<path fill="{c["borda"]}" d="M-7-7h{8 * L + 14}v{8 * L + 14}h-{8 * L + 14}z"/><path fill="{c["casa1"]}" d="M0 0h{8 * L}v{8 * L}H0z"/><path fill="{c["casa2"]}" d="'
@@ -133,6 +144,15 @@ def tabuleiro(b0, lances, L, tema, k, passo=1.4, pausa=6.0, inicio=.8, anda=.55)
             q = "".join(f"{pc(inicio + i * passo)}{{transform:translate({xy(getattr(m, casa), L)[0] - fx}px,{xy(getattr(m, casa), L)[1] - fy}px)}}" for i, m in enumerate(lista))
             o += f'<path class="{k}{v}" fill="{SOL}" fill-opacity=".7" d="M{fx} {fy}h{L}v{L}h-{L}z"/>'
             css += f".{k}{v}{{animation:{k}{v} {total:.2f}s step-end infinite}}@keyframes {k}{v}{{0%{{transform:translate(-2000px,0)}}{q}}}"
+
+    def janela(i, d):  # aparece quando a peça chega e some no lance seguinte; o do último lance fica
+        nonlocal css
+        fim, a, z = i == len(lista) - 1, pc(inicio + i * passo + anda), pc(inicio + (i + 1) * passo)
+        css += f".{k}x{i}{{{'' if fim else 'opacity:0;'}animation:{k}x{i} {total:.2f}s step-end infinite}}@keyframes {k}x{i}{{0%{{opacity:0}}{a}{{opacity:1}}{'' if fim else z + '{opacity:0}'}}}"
+        return f'<g class="{k}x{i}">{d}</g>'
+
+    for i, d in xeques:
+        o += janela(i, d)
     for n, (p, cam) in sorted(mov.items(), key=lambda v: len(v[1][1])):
         fx, fy = xy(cam[-1][1], L)
         cls = ""
@@ -152,6 +172,9 @@ def tabuleiro(b0, lances, L, tema, k, passo=1.4, pausa=6.0, inicio=.8, anda=.55)
             some = f' class="{k}s{n}"'
         cor = f'fill="{PAPEL}" stroke="{TINTA}"' if p.color else f'fill="{TINTA}" stroke="#efe9fd"'
         o += f'<g{some}><g{cls}><g transform="translate({fx} {fy}) scale({L / 100})" {cor} stroke-width="4" stroke-linejoin="round" stroke-linecap="round">{PECAS[p.symbol().lower()]}</g></g></g>'
+    if lista and b.is_checkmate():
+        x, y = xy(b.king(b.turn), L)
+        o += janela(len(lista) - 1, simbolo("mate", min(x + L - 5, 8 * L - 14), max(y + 5, 14), 16))
     return o, css, b
 
 
@@ -161,7 +184,8 @@ ESTRELA = '<path d="M12 2.500l2.900 6.300 6.800.8-5 4.700 1.300 6.800L12 17.700l
 JOIA = '<path d="M3 10.500h4v9.500H3zM8.500 10.500l4-7.500c2 0 2.800 1.500 2.400 3.200L14.200 9.500H19c1.500 0 2.300 1.200 2 2.500l-1.500 6.200c-.3 1.100-1.100 1.800-2.300 1.800h-6.200l-2.500-1.200z"/>'
 CERTO = '<path fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M5 12.500l5 5 9-10.500"/>'
 TIPOS = {"livro": ("#d5a47d", LIVRO), "melhor": ("#81b64c", ESTRELA), "ótimo": ("#81b64c", JOIA), "bom": ("#95b776", CERTO), "excelente": ("#749bbf", "!"),
-         "imprecisão": ("#f7c631", "?!"), "erro": ("#ffa459", "?"), "capivarada": ("#fa412d", "??"), "brilhante": ("#26c2a3", "!!")}
+         "imprecisão": ("#f7c631", "?!"), "erro": ("#ffa459", "?"), "capivarada": ("#fa412d", "??"), "brilhante": ("#26c2a3", "!!"),
+         "mate": ("#fa412d", "#")}
 PT = str.maketrans("KQRBN", "RDTBC")
 PASSO, INICIO, PAUSA = .85, 1.0, 10.0
 
@@ -293,6 +317,8 @@ def navegavel():
         for n in range(1, N + 1):
             m = posicao(n - 1).parse_san(SANS[n - 1])
             o += f'<path class="e e{n}" fill="{SOL}" fill-opacity=".7" d="' + "".join("M{} {}h{L}v{L}h-{L}z".format(*xy(q, L), L=L) for q in (m.from_square, m.to_square)) + '"/>'
+            if posicao(n).is_check():
+                o += f'<g class="e e{n}">{xeque(posicao(n), L)}</g>'
         o += f'<g transform="scale({e})" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">'
         for i, (q, sq) in enumerate(pecas):
             cor = f'fill="{PAPEL}" stroke="{TINTA}"' if q.color else f'fill="{TINTA}" stroke="#efe9fd"'
@@ -516,8 +542,9 @@ def stack():
     for tema, c in TEMAS.items():
         svg(f"stack-{tema}.svg", W, alt, f'<path fill="{c["fundo"]}" d="M0 0h{W}v{alt}H0z"/><g transform="translate(0 20)">{anim}</g>', "Stack de Lucas Rikelmi em peças que caem, completam a linha e somem", css)
         svg(f"stack-completa-{tema}.svg", W, M * H + 34, f'<path fill="{c["fundo"]}" d="M0 0h{W}v{M * H + 34}H0z"/>{parado}', "Stack completa de Lucas Rikelmi em peças encaixadas")
-        w = contorno("Ver a stack completa", 29, 700, 88)[1] + 100
-        svg(f"ver-stack-{tema}.svg", round(w), 72, f'<rect width="{w:.0f}" height="72" rx="36" fill="{SOL}"/><path fill="{TINTA}" d="M28 22h13v13H28zM43 22h13v13H43zM43 37h13v13H43z"/>' + t("Ver a stack completa", 29, 70, 46, TINTA, peso=700, larg=88), "Ver a stack completa")
+        for nome, txt, ic in (("ver-stack", "Ver a stack completa", "M28 22h13v13H28zM43 22h13v13H43zM43 37h13v13H43zM28 37h13v13H28z"), ("ver-tetris", "Ver as peças caindo", "M28 37h13v13H28zM43 37h13v13H43zM43 18h13v13H43z")):
+            w = contorno(txt, 29, 700, 88)[1] + 100
+            svg(f"{nome}-{tema}.svg", round(w), 72, f'<rect width="{w:.0f}" height="72" rx="36" fill="{SOL}"/><path fill="{TINTA}" d="{ic}"/>' + t(txt, 29, 70, 46, TINTA, peso=700, larg=88), txt)
 
 
 # ── botões dos links ─────────────────────────────────────────────────────────
