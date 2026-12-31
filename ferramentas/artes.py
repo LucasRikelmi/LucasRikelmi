@@ -565,7 +565,7 @@ FERRAMENTAS = [
     ("b", "riscv", "RISC-V"), ("b", "chip", "Assembly"), ("e", "janelas", "Windows Server"), ("d", "planilha", "Excel e VBA"),
     ("b", "mcp", "MCP"), ("d", "dax", "DAX"),
 ]
-CL, CA, COLS, FILAS, PARADAS = 89, 88, 14, 8, 12  # largura e altura da casa; colunas; fileiras do quadro que anda e do parado
+CL, CA, COLS, FILAS, PARADAS = 89, 88, 14, 12, 12  # largura e altura da casa; colunas; fileiras do quadro que anda e do parado
 SEMENTE = 118  # escolhida com ferramentas/sorteio.py, que compara centenas de partidas
 
 

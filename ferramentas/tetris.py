@@ -204,7 +204,7 @@ def partida(nomes, cabe, colunas, fileiras, rodadas, semente):
                     ondas = sum(abs(p - q) for p, q in zip(h, h[1:]))
                     cheias = len(novo) / colunas
                     nota = (-folga * tampa - 1.1 * h[vao] - .55 * ondas - .25 * topo - .15 * k + sorte.gauss(0, 1.6)
-                            + ((0, 4, 5, 1, -5) if cheias > 4.6 else (0, -4, -8, -12, -16))[len(somem)])
+                            + ((0, 4, 5, 1, -5) if cheias > fileiras * .575 else (0, -4, -8, -12, -16))[len(somem)])
                     if somem:
                         nota += 6 * min(2, quadro.ensaia(cs))
                     if melhor is None or nota > melhor[0]:
