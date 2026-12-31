@@ -11,9 +11,11 @@ Moro em Aparecida de Goiânia, estudo Ciência da Computação na PUC Goiás e p
 
 ## Um lance vale o título mundial
 
-A partida lá em cima é a última do desempate do Mundial de 2016. Ela para aqui, no lance 50: as brancas jogam, e as pretas ameaçam mate no próximo lance. **O que você faz no lugar do Carlsen?** Clique em um lance para ver no tabuleiro.
+A partida lá em cima é a última do desempate do Mundial de 2016. Ela para aqui, no lance 50: as brancas jogam, e as pretas ameaçam mate no próximo lance. **O que você faz no lugar do Carlsen?**
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="imagens/posicao-escuro.svg"><img src="imagens/posicao-claro.svg" width="340" alt="Brancas: rei h1, dama f4, torres c8 e f5, peões e4, f3, h2 e h5. Pretas: rei h7, dama f2, torre a2, bispo e7, peões b6, d6, f7 e g7. Brancas jogam."></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="imagens/posicao-escuro.svg"><img src="imagens/posicao-claro.svg" width="340" align="left" alt="Brancas: rei h1, dama f4, torres c8 e f5, peões e4, f3, h2 e h5. Pretas: rei h7, dama f2, torre a2, bispo e7, peões b6, d6, f7 e g7. Brancas jogam."></picture>
+
+**Clique em um lance para ver no tabuleiro.**
 
 <details>
 <summary><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/lance-torre-f7-escuro.svg"><img src="imagens/lance-torre-f7-claro.svg" width="300" alt="Torre captura em f7"></picture></summary>
@@ -45,6 +47,8 @@ A partida lá em cima é a última do desempate do Mundial de 2016. Ela para aqu
 
 </details>
 
+<br clear="both">
+
 *Lances e tempo gasto em cada um: [ChessBase](https://en.chessbase.com/post/newsblog-wcc-carlsen-karjakin-2016-11-30-en). Tipo de cada lance: Stockfish 16, com os [critérios que o Chess.com publica](https://support.chess.com/en/articles/8572705). Precisão: [fórmula do Lichess](https://lichess.org/page/accuracy).*
 
 ## O que eu construí
@@ -71,7 +75,7 @@ Biblioteca no npm que transforma endereço brasileiro em latitude e longitude. O
 
 Sistema de aluguel de carros com API em Spring Boot e telas em React, publicado na Azure com Docker. O contrato trava o veículo no banco, então ninguém aluga o mesmo carro duas vezes. Para entrar: <code>gestor</code> e <code>locadora-demo</code>.
 
-<i>Java 17, Spring Boot 3, PostgreSQL, React, TypeScript</i>
+<i>Java 17, Spring Boot 3, PostgreSQL, React, TypeScript, Docker, Azure</i>
 
 <b><a href="https://locadora.lucasrikelmi.dev"><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/abrir-escuro.svg"><img src="imagens/abrir-claro.svg" width="16" height="16" alt=""></picture> Abrir</a> &nbsp; <a href="https://github.com/LucasRikelmi/locadora"><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/github-escuro.svg"><img src="imagens/github-claro.svg" width="16" height="16" alt=""></picture> Código</a></b>
 
@@ -131,11 +135,13 @@ Gestão de visitas de campo que lê CSV de milhões de linhas sem travar a aba e
 
 ## Com o que eu trabalho
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="imagens/stack-escuro.svg"><img src="imagens/stack-claro.svg" width="100%" alt="Ferramentas da stack em peças que caem e se encaixam; a lista em texto está logo abaixo"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="imagens/stack-escuro.svg"><img src="imagens/stack-claro.svg" width="100%" alt="Ferramentas da stack em peças que caem; cada linha completa some e dá lugar a outra. A lista em texto está logo abaixo"></picture>
 
 <details>
-<summary><b>Lista completa, com o projeto em que usei cada ferramenta</b></summary>
+<summary><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/ver-stack-escuro.svg"><img src="imagens/ver-stack-claro.svg" height="42" alt="Ver a stack completa"></picture></summary>
 <br>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="imagens/stack-completa-escuro.svg"><img src="imagens/stack-completa-claro.svg" width="100%" alt="Todas as ferramentas em peças encaixadas; a lista em texto, com o projeto de cada uma, está logo abaixo"></picture>
 
 - **Front-end:** React 19, TypeScript, Tailwind CSS, shadcn/ui, TanStack Query e Vite (Locadora); Angular 22 (Simulador); JavaScript, HTML e CSS sem framework (Candeia, Benigno, NEXO, Censo em mapa)
 - **Back-end:** Java 17, Spring Boot 3, Spring Security, JPA e Hibernate (Locadora); C# e .NET 10 (servidor MCP do Candeia); Node.js e Python (Candeia)

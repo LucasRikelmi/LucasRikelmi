@@ -8,7 +8,7 @@
 "lances": [
 {
 "san": "e4",
-"tipo": "abertura",
+"tipo": "livro",
 "cp": 22,
 "mate": null,
 "perda": 0,
@@ -25,7 +25,7 @@
 },
 {
 "san": "c5",
-"tipo": "abertura",
+"tipo": "livro",
 "cp": 34,
 "mate": null,
 "perda": 0.011,
@@ -42,7 +42,7 @@
 },
 {
 "san": "Nf3",
-"tipo": "abertura",
+"tipo": "livro",
 "cp": 26,
 "mate": null,
 "perda": 0.007,
@@ -59,7 +59,7 @@
 },
 {
 "san": "d6",
-"tipo": "abertura",
+"tipo": "livro",
 "cp": 30,
 "mate": null,
 "perda": 0,
@@ -76,7 +76,7 @@
 },
 {
 "san": "d4",
-"tipo": "abertura",
+"tipo": "livro",
 "cp": 25,
 "mate": null,
 "perda": 0,
@@ -93,7 +93,7 @@
 },
 {
 "san": "cxd4",
-"tipo": "abertura",
+"tipo": "livro",
 "cp": 32,
 "mate": null,
 "perda": 0.006,
@@ -110,7 +110,7 @@
 },
 {
 "san": "Nxd4",
-"tipo": "abertura",
+"tipo": "livro",
 "cp": 38,
 "mate": null,
 "perda": 0,
@@ -127,7 +127,7 @@
 },
 {
 "san": "Nf6",
-"tipo": "abertura",
+"tipo": "livro",
 "cp": 37,
 "mate": null,
 "perda": 0,
@@ -144,7 +144,7 @@
 },
 {
 "san": "f3",
-"tipo": "abertura",
+"tipo": "livro",
 "cp": 8,
 "mate": null,
 "perda": 0.027,
@@ -189,7 +189,7 @@
 },
 {
 "san": "Be7",
-"tipo": "excelente",
+"tipo": "ótimo",
 "cp": 14,
 "mate": null,
 "perda": 0.013,
@@ -231,7 +231,7 @@
 },
 {
 "san": "Be3",
-"tipo": "excelente",
+"tipo": "ótimo",
 "cp": 21,
 "mate": null,
 "perda": 0.002,
@@ -245,7 +245,7 @@
 },
 {
 "san": "a4",
-"tipo": "excelente",
+"tipo": "ótimo",
 "cp": 18,
 "mate": null,
 "perda": 0,
@@ -259,7 +259,7 @@
 },
 {
 "san": "Nc1",
-"tipo": "excelente",
+"tipo": "ótimo",
 "cp": 11,
 "mate": null,
 "perda": 0.006,
@@ -287,7 +287,7 @@
 },
 {
 "san": "Nc3",
-"tipo": "excelente",
+"tipo": "ótimo",
 "cp": 6,
 "mate": null,
 "perda": 0.006,
@@ -301,7 +301,7 @@
 },
 {
 "san": "Qa5",
-"tipo": "excelente",
+"tipo": "ótimo",
 "cp": 8,
 "mate": null,
 "perda": 0.002,
@@ -315,7 +315,7 @@
 },
 {
 "san": "Qd2",
-"tipo": "excelente",
+"tipo": "ótimo",
 "cp": 16,
 "mate": null,
 "perda": 0,
@@ -329,7 +329,7 @@
 },
 {
 "san": "Na6",
-"tipo": "excelente",
+"tipo": "ótimo",
 "cp": 35,
 "mate": null,
 "perda": 0.017,
@@ -343,7 +343,7 @@
 },
 {
 "san": "Be2",
-"tipo": "excelente",
+"tipo": "ótimo",
 "cp": 29,
 "mate": null,
 "perda": 0.006,
@@ -469,7 +469,7 @@
 },
 {
 "san": "Qd8",
-"tipo": "excelente",
+"tipo": "ótimo",
 "cp": 88,
 "mate": null,
 "perda": 0.018,
@@ -483,7 +483,7 @@
 },
 {
 "san": "Nd3",
-"tipo": "excelente",
+"tipo": "ótimo",
 "cp": 73,
 "mate": null,
 "perda": 0.014,
@@ -497,7 +497,7 @@
 },
 {
 "san": "Ne6",
-"tipo": "excelente",
+"tipo": "ótimo",
 "cp": 86,
 "mate": null,
 "perda": 0.012,
@@ -595,7 +595,7 @@
 },
 {
 "san": "Qf2",
-"tipo": "excelente",
+"tipo": "ótimo",
 "cp": 51,
 "mate": null,
 "perda": 0.016,
@@ -665,7 +665,7 @@
 },
 {
 "san": "Rca8",
-"tipo": "excelente",
+"tipo": "ótimo",
 "cp": 85,
 "mate": null,
 "perda": 0.005,
@@ -721,7 +721,7 @@
 },
 {
 "san": "Ra5",
-"tipo": "excelente",
+"tipo": "ótimo",
 "cp": 89,
 "mate": null,
 "perda": 0.004,
@@ -833,7 +833,7 @@
 },
 {
 "san": "Nf4",
-"tipo": "excelente",
+"tipo": "ótimo",
 "cp": 163,
 "mate": null,
 "perda": 0,
@@ -931,7 +931,7 @@
 },
 {
 "san": "Nxc6",
-"tipo": "excelente",
+"tipo": "ótimo",
 "cp": 57,
 "mate": null,
 "perda": 0.002,
@@ -959,7 +959,7 @@
 },
 {
 "san": "Nb5",
-"tipo": "excelente",
+"tipo": "ótimo",
 "cp": 55,
 "mate": null,
 "perda": 0,
@@ -987,7 +987,7 @@
 },
 {
 "san": "Nd4",
-"tipo": "ótimo",
+"tipo": "excelente",
 "cp": 113,
 "mate": null,
 "perda": 0,
@@ -1015,7 +1015,7 @@
 },
 {
 "san": "Nxb3",
-"tipo": "ótimo",
+"tipo": "excelente",
 "cp": 109,
 "mate": null,
 "perda": 0,
@@ -1043,7 +1043,7 @@
 },
 {
 "san": "Qe2",
-"tipo": "excelente",
+"tipo": "ótimo",
 "cp": 109,
 "mate": null,
 "perda": 0.013,
@@ -1057,7 +1057,7 @@
 },
 {
 "san": "Be7",
-"tipo": "excelente",
+"tipo": "ótimo",
 "cp": 117,
 "mate": null,
 "perda": 0.007,
@@ -1253,7 +1253,7 @@
 },
 {
 "san": "Qf6",
-"tipo": "excelente",
+"tipo": "ótimo",
 "cp": 208,
 "mate": null,
 "perda": 0,
@@ -1337,7 +1337,7 @@
 },
 {
 "san": "Ra2+",
-"tipo": "excelente",
+"tipo": "ótimo",
 "cp": 338,
 "mate": null,
 "perda": 0.018,
@@ -1351,7 +1351,7 @@
 },
 {
 "san": "Kh1",
-"tipo": "ótimo",
+"tipo": "excelente",
 "cp": 306,
 "mate": null,
 "perda": 0,
@@ -1365,7 +1365,7 @@
 },
 {
 "san": "Qf2",
-"tipo": "erro grave",
+"tipo": "capivarada",
 "cp": 9992,
 "mate": 8,
 "perda": 0.241,
@@ -1379,7 +1379,7 @@
 },
 {
 "san": "Rc8+",
-"tipo": "ótimo",
+"tipo": "excelente",
 "cp": 9993,
 "mate": 7,
 "perda": 0,
@@ -1393,7 +1393,7 @@
 },
 {
 "san": "Kh7",
-"tipo": "excelente",
+"tipo": "ótimo",
 "cp": 9998,
 "mate": 2,
 "perda": 0,

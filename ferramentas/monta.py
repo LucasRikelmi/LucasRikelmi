@@ -29,7 +29,7 @@ PROJETOS = [
      "JavaScript, Python, DuckDB, Parquet", "https://candeia.lucasrikelmi.dev/exemplo/", G + "candeia"),
     ("locadora", "Locadora", "**8 pedidos ao mesmo tempo, 1 contrato.** É um [teste automático](https://github.com/LucasRikelmi/locadora/blob/main/api/src/test/java/org/locadora/locadora_api/service/ContratoServiceTest.java#L148), com PostgreSQL de verdade.\n\n",
      "Sistema de aluguel de carros com API em Spring Boot e telas em React, publicado na Azure com Docker. O contrato trava o veículo no banco, então ninguém aluga o mesmo carro duas vezes. Para entrar: <code>gestor</code> e <code>locadora-demo</code>.",
-     "Java 17, Spring Boot 3, PostgreSQL, React, TypeScript", "https://locadora.lucasrikelmi.dev", G + "locadora"),
+     "Java 17, Spring Boot 3, PostgreSQL, React, TypeScript, Docker, Azure", "https://locadora.lucasrikelmi.dev", G + "locadora"),
     ("simulador", "Simulador RV32", "**34 instruções do RV32I e 8 pseudoinstruções**, com [montador próprio](" + G + "simulador-rv32#o-que-ele-simula).\n\n",
      "Roda assembly RISC-V no navegador e conta onde cada ciclo é gasto: cache, barramento, DMA ou interrupção. O núcleo em TypeScript é testado à parte da tela.",
      "TypeScript, Angular, Vitest", "https://simulador.lucasrikelmi.dev/", G + "simulador-rv32"),
@@ -63,11 +63,15 @@ Moro em Aparecida de Goiânia, estudo Ciência da Computação na PUC Goiás e p
 
 ## Um lance vale o título mundial
 
-A partida lá em cima é a última do desempate do Mundial de 2016. Ela para aqui, no lance 50: as brancas jogam, e as pretas ameaçam mate no próximo lance. **O que você faz no lugar do Carlsen?** Clique em um lance para ver no tabuleiro.
+A partida lá em cima é a última do desempate do Mundial de 2016. Ela para aqui, no lance 50: as brancas jogam, e as pretas ameaçam mate no próximo lance. **O que você faz no lugar do Carlsen?**
 
-{fig("posicao", "Brancas: rei h1, dama f4, torres c8 e f5, peões e4, f3, h2 e h5. Pretas: rei h7, dama f2, torre a2, bispo e7, peões b6, d6, f7 e g7. Brancas jogam.", 'width="340"')}
+{fig("posicao", "Brancas: rei h1, dama f4, torres c8 e f5, peões e4, f3, h2 e h5. Pretas: rei h7, dama f2, torre a2, bispo e7, peões b6, d6, f7 e g7. Brancas jogam.", 'width="340" align="left"')}
+
+**Clique em um lance para ver no tabuleiro.**
 
 {jogo}
+
+<br clear="both">
 
 *Lances e tempo gasto em cada um: [ChessBase](https://en.chessbase.com/post/newsblog-wcc-carlsen-karjakin-2016-11-30-en). Tipo de cada lance: Stockfish 16, com os [critérios que o Chess.com publica](https://support.chess.com/en/articles/8572705). Precisão: [fórmula do Lichess](https://lichess.org/page/accuracy).*
 
@@ -77,11 +81,13 @@ A partida lá em cima é a última do desempate do Mundial de 2016. Ela para aqu
 
 ## Com o que eu trabalho
 
-{fig("stack", "Ferramentas da stack em peças que caem e se encaixam; a lista em texto está logo abaixo", 'width="100%"')}
+{fig("stack", "Ferramentas da stack em peças que caem; cada linha completa some e dá lugar a outra. A lista em texto está logo abaixo", 'width="100%"')}
 
 <details>
-<summary><b>Lista completa, com o projeto em que usei cada ferramenta</b></summary>
+<summary>{fig("ver-stack", "Ver a stack completa", 'height="42"')}</summary>
 <br>
+
+{fig("stack-completa", "Todas as ferramentas em peças encaixadas; a lista em texto, com o projeto de cada uma, está logo abaixo", 'width="100%"')}
 
 - **Front-end:** React 19, TypeScript, Tailwind CSS, shadcn/ui, TanStack Query e Vite (Locadora); Angular 22 (Simulador); JavaScript, HTML e CSS sem framework (Candeia, Benigno, NEXO, Censo em mapa)
 - **Back-end:** Java 17, Spring Boot 3, Spring Security, JPA e Hibernate (Locadora); C# e .NET 10 (servidor MCP do Candeia); Node.js e Python (Candeia)

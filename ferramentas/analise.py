@@ -3,9 +3,9 @@
 
 Uso: python3 ferramentas/analise.py <stockfish> <pasta com os .tsv de lichess-org/chess-openings>
 Tipos e cortes: os que o Chess.com publica em support.chess.com/en/articles/8572705, em pontos esperados (0 a 1) perdidos:
-excelente até 0,02, bom até 0,05, imprecisão até 0,10, erro até 0,20, erro grave acima disso.
+ótimo (excellent) até 0,02, bom até 0,05, imprecisão até 0,10, erro até 0,20, capivarada (blunder) acima disso. Os nomes são os do Chess.com em português.
 Brilhante: sacrifício de peça que é o melhor lance ou quase, não deixa a posição ruim e sem o qual a partida não estaria ganha.
-Ótimo (great): o único lance bom, sem contar a retomada de uma peça. O Chess.com ajusta a curva pelo rating e não publica a fórmula; aqui a curva é a do Lichess.
+Excelente (great): o único lance bom, sem contar a retomada de uma peça. O Chess.com ajusta a curva pelo rating e não publica a fórmula; aqui a curva é a do Lichess.
 """
 import csv, glob, json, math, pathlib, statistics, sys
 from concurrent.futures import ThreadPoolExecutor
@@ -67,18 +67,18 @@ for i, san in enumerate(LANCES):
     alvo = m.to_square - 8 * lado if p.is_en_passant(m) else m.to_square
     retoma = i > 0 and pos[i - 1].parse_san(LANCES[i - 1]).to_square == alvo
     if pos[i + 1].epd() in livro:
-        tipo, abertura = "abertura", livro[pos[i + 1].epd()]
+        tipo, abertura = "livro", livro[pos[i + 1].epd()]
     elif vale > 1 and entrega >= 2 and perda <= .02 and depois >= .5 and outro < .9: tipo = "brilhante"
-    elif melhor and not retoma and antes - outro >= .10: tipo = "ótimo"
+    elif melhor and not retoma and antes - outro >= .10: tipo = "excelente"
     elif melhor: tipo = "melhor"
-    else: tipo = next(n for n, c in (("excelente", .02), ("bom", .05), ("imprecisão", .10), ("erro", .20), ("erro grave", 9)) if perda <= c)
+    else: tipo = next(n for n, c in (("ótimo", .02), ("bom", .05), ("imprecisão", .10), ("erro", .20), ("capivarada", 9)) if perda <= c)
     saida.append(dict(san=san, tipo=tipo, cp=ev[i + 1][0][0], mate=ev[i + 1][0][1], perda=round(perda, 3), outro=round(outro, 3),
-                      melhor=p.san(chess.Move.from_uci(ev[i][0][2])), eco=abertura if tipo == "abertura" else None))
-ultimo = max(i for i, s in enumerate(saida) if s["tipo"] == "abertura")
+                      melhor=p.san(chess.Move.from_uci(ev[i][0][2])), eco=abertura if tipo == "livro" else None))
+ultimo = max(i for i, s in enumerate(saida) if s["tipo"] == "livro")
 relogio = [1500, 1500]
 for i, s in enumerate(saida):
     if i < ultimo:
-        s["tipo"] = "abertura"
+        s["tipo"] = "livro"
     relogio[i % 2] += 10 - GASTO[i]
     s["relogio"] = list(relogio)
 

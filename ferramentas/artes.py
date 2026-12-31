@@ -155,10 +155,13 @@ def tabuleiro(b0, lances, L, tema, k, passo=1.4, pausa=6.0, inicio=.8, anda=.55)
     return o, css, b
 
 
-# cor do selo, cor da letra e marca sobre a casa
-TIPOS = {"abertura": ("#8a6f4d", PAPEL, None), "bom": ("#4f8f6b", PAPEL, None), "excelente": ("#3b8a5f", PAPEL, None), "melhor": ("#1f6b52", PAPEL, None),
-         "ótimo": ("#1a62c6", PAPEL, "!"), "imprecisão": (SOL, TINTA, "?!"), "erro": ("#ef7f3a", TINTA, "?"), "erro grave": ("#c42f3d", PAPEL, "??"),
-         "brilhante": ("#0f8f9c", PAPEL, "!!")}
+# cor e símbolo de cada tipo: texto, ou desenho em 24 x 24
+LIVRO = '<path d="M3.500 5.500c3-1 6-.6 7.700.9v13c-1.700-1.500-4.700-1.900-7.700-.9zM20.500 5.500c-3-1-6-.6-7.700.9v13c1.700-1.500 4.700-1.900 7.700-.9z"/>'
+ESTRELA = '<path d="M12 2.500l2.900 6.300 6.800.8-5 4.700 1.300 6.800L12 17.700l-6 3.400 1.300-6.800-5-4.700 6.800-.8z"/>'
+JOIA = '<path d="M3 10.500h4v9.500H3zM8.500 10.500l4-7.500c2 0 2.800 1.500 2.400 3.200L14.200 9.500H19c1.500 0 2.300 1.200 2 2.500l-1.500 6.200c-.3 1.100-1.100 1.800-2.300 1.800h-6.200l-2.500-1.200z"/>'
+CERTO = '<path fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M5 12.500l5 5 9-10.500"/>'
+TIPOS = {"livro": ("#d5a47d", LIVRO), "melhor": ("#81b64c", ESTRELA), "ótimo": ("#81b64c", JOIA), "bom": ("#95b776", CERTO), "excelente": ("#749bbf", "!"),
+         "imprecisão": ("#f7c631", "?!"), "erro": ("#ffa459", "?"), "capivarada": ("#fa412d", "??"), "brilhante": ("#26c2a3", "!!")}
 PT = str.maketrans("KQRBN", "RDTBC")
 PASSO, INICIO, PAUSA = .85, 1.0, 10.0
 
@@ -185,11 +188,27 @@ def caixa(y, faixa, cor):
             + t(nome, 29, 18, y + 32, PAPEL, peso=700, larg=88) + t(prec, 20, faixa - 34 - 128, y + 30, "#c9bfe6", peso=600, larg=88, a="f"))
 
 
+def simbolo(tipo, x, y, r):
+    cor, s = TIPOS[tipo]
+    tom = TINTA if tipo in ("imprecisão", "erro", "livro") else "#fff"
+    d = t(s, r * 1.5, x, y + r * .53, tom, a="m") if len(s) < 3 else f'<g transform="translate({x - r * .62:.1f} {y - r * .62:.1f}) scale({r * 1.24 / 24:.3f})" fill="{tom}">{s}</g>'
+    return f'<circle cx="{x}" cy="{y}" r="{r}" fill="{cor}" stroke="{TINTA}" stroke-width="2"/>{d}'
+
+
+def selos():
+    return "".join(f'<g id="s{i}">{simbolo(k, 0, 0, 16)}</g>' for i, k in enumerate(TIPOS))
+
+
 def selo(tipo, casa, L, extra=""):
-    fundo, letra, marca = TIPOS[tipo]
     x, y = xy(casa, L)
-    x, y = min(x + L - 6, 8 * L - 16), max(y + 6, 16)
-    return f'<g{extra}><circle cx="{x}" cy="{y}" r="17" fill="{fundo}" stroke="{TINTA}" stroke-width="2.5"/>' + t(marca, 22, x, y + 8, letra, a="m") + "</g>"
+    x, y = min(x + L - 5, 8 * L - 14), max(y + 5, 14)
+    return f'<use href="#s{list(TIPOS).index(tipo)}" x="{x}" y="{y}"{extra}/>'
+
+
+def etiqueta(letras, tipo, y):
+    """Símbolo e nome do tipo do lance; devolve também a largura."""
+    w = larg(tipo, 27, 800, 88) + 68
+    return f'<rect y="{y}" width="{w:.0f}" height="42" rx="21" fill="{TIPOS[tipo][0]}"/><use href="#s{list(TIPOS).index(tipo)}" x="23" y="{y + 21}"/>' + letras(tipo, 27, 48, y + 30, TINTA, 800, 88), w
 
 
 def decisivo(L, linhas, ameaca):
@@ -205,7 +224,7 @@ def decisivo(L, linhas, ameaca):
               f'<circle class="alvo" cx="{rx + m}" cy="{ry + m}" r="{m - 3}" fill="none" stroke="#c42f3d" stroke-width="{6 * e:.1f}"/>')
     else:
         (x, y), (fx, fy) = q("h6"), q("f4")
-        o += f'<rect x="{x + 2}" y="{y + 2}" width="{L - 4}" height="{L - 4}" fill="none" stroke="#0f8f9c" stroke-width="{6 * e:.1f}"/>'
+        o += f'<rect x="{x + 2}" y="{y + 2}" width="{L - 4}" height="{L - 4}" fill="none" stroke="#26c2a3" stroke-width="{6 * e:.1f}"/>'
     a, b = linhas
     o += (f'<g transform="translate({2 * L} {4.5 * L}) rotate(-4) scale({e:.3f})"><path fill="{TINTA}" fill-opacity=".55" d="M-109-55h232v124h-232z"/><path fill="{SOL}" d="M-116-62h232V62h-232z"/>'
           + t(a, 60, 0, 4, TINTA, a="m") + t(b, 30, 0, 42, TINTA, peso=700, larg=80, a="m") + "</g>")
@@ -261,9 +280,9 @@ def navegavel():
         if n in (0, N - 1, N):
             return {0: "Mundial de 2016, última partida do desempate.", N - 1: "Escolha o lance 50 no perfil.", N: "Carlsen entrega a dama e fica com o título."}[n]
         x = DADOS[n - 1]
-        if x["tipo"] == "abertura":
+        if x["tipo"] == "livro":
             return "Defesa Siciliana." if n > 1 else "Peão do rei."
-        if x["tipo"] in ("melhor", "ótimo"):
+        if x["tipo"] in ("melhor", "excelente"):
             return "É o lance preferido do Stockfish."
         return f"O Stockfish prefere {x['melhor'].translate(PT)}."
 
@@ -287,16 +306,15 @@ def navegavel():
             o += f'<g class="e e{n}">' + "".join(f'<g transform="translate({faixa - 146} {y})">{desenha_hora(letras, rel[c], n < N and n % 2 == c, rel[c] < 60)}</g>' for c, y in ((1, -67), (0, T8 + 21)))
             if n >= 98:
                 o += decisivo(L, ("Lance 50", "vale o título") if n == 98 else ("Brilhante", "Karjakin abandona"), n == 98)
-            if n and TIPOS[x["tipo"]][2]:
+            if n:
                 o += selo(x["tipo"], posicao(n - 1).parse_san(x["san"]).to_square, L)
             o += "</g>"
             # texto do estado e botões
             lado += f'<g class="e e{n}">' + letras(nome(n), 60, 0, 54, "currentColor", larg=75)
             if n:
-                fundo, letra, _ = TIPOS[x["tipo"]]
-                w = larg(x["tipo"], 27, 800, 88)
+                et, w = etiqueta(letras, x["tipo"], 74)
                 av = f"mate em {abs(x['mate'])}" if x["mate"] is not None else f"{x['cp'] / 100:+.1f}".replace(".", ",").replace("-", "−")
-                lado += f'<rect y="74" width="{w + 32:.0f}" height="42" rx="6" fill="{fundo}"/>' + letras(x["tipo"], 27, 16, 104, letra, 800, 88) + letras(av, 27, w + 52, 104, "currentColor", 700, 88)
+                lado += et + letras(av, 27, w + 18, 104, "currentColor", 700, 88)
             r = letras(recado(n), 27, 0, 152, "currentColor", 600, 88)
             lado += f'<a href="{PERFIL}#um-lance-vale-o-t%C3%ADtulo-mundial"><path fill="none" pointer-events="all" d="M0 124h560v40H0z"/>{r}<path stroke="{SOL}" stroke-width="3" d="M0 162h{larg(recado(n), 27, 600, 88):.0f}"/></a>' if n == 98 else r
             for j, (k, d) in enumerate(zip(ICONE, (0, max(0, n - 1), min(N, n + 1), N))):
@@ -321,7 +339,7 @@ def navegavel():
     corpo = cena(62, False) + cena(72, True)
     alvos = "".join(f'<g id="n{n}"/>' for n in range(N + 1))
     (SAI / "partida.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%"><title>Carlsen x Karjakin, 2016, lance a lance</title>'
-                                     f"<style>{css}</style>{alvos}<rect class=\"fundo\" width=\"100%\" height=\"100%\"/>{letras.defs()}{corpo}</svg>\n")
+                                     f"<style>{css}</style>{alvos}<rect class=\"fundo\" width=\"100%\" height=\"100%\"/>{letras.defs()}<defs>{selos()}</defs>{corpo}</svg>\n")
 
 
 def abertura():
@@ -348,12 +366,11 @@ def abertura():
     def painel(c, tam):
         out = [letras("Posição inicial", tam, 0, tam, c["texto"], larg=75)]
         for i, x in enumerate(DADOS[:N]):
-            fundo, letra, _ = TIPOS[x["tipo"]]
             san = f"{i // 2 + 1}.{'' if i % 2 == 0 else '..'} {x['san'].translate(PT) if x['san'][0] != 'O' else x['san'].replace('O', '0')}"
-            w = larg(x["tipo"], 27, 800, 88)
+            et, w = etiqueta(letras, x["tipo"], tam + 16)
             av = f"mate em {abs(x['mate'])}" if x["mate"] is not None else f"{x['cp'] / 100:+.1f}".replace(".", ",").replace("-", "−")
-            out.append(letras(san, tam, 0, tam, c["texto"], larg=75) + f'<rect y="{tam + 16}" width="{w + 32:.0f}" height="42" rx="6" fill="{fundo}"/>'
-                       + letras(x["tipo"], 27, 16, tam + 46, letra, 800, 88) + letras(av, 27, w + 52, tam + 46, c["fraco"], peso=700, larg=88))
+            out.append(letras(san, tam, 0, tam, c["texto"], larg=75) + et
+                       + letras(av, 27, w + 18, tam + 46, c["fraco"], peso=700, larg=88))
         return out
 
     for tema, c in TEMAS.items():
@@ -367,10 +384,9 @@ def abertura():
             T8 = 8 * L
             # selos sobre a casa de destino
             for i, x in enumerate(DADOS[:N]):
-                if TIPOS[x["tipo"]][2]:
-                    a, z = (INICIO + i * PASSO + .35) / total * 100, (INICIO + (i + 1) * PASSO) / total * 100
-                    css += f".s{i}{{opacity:0;animation:s{i} {total:.2f}s step-end infinite}}@keyframes s{i}{{0%{{opacity:0}}{a:.3f}%{{opacity:1}}{z:.3f}%,100%{{opacity:0}}}}"
-                    o += selo(x["tipo"], posicao(i).parse_san(x["san"]).to_square, L, f' class="s{i}"')
+                a, z = (INICIO + i * PASSO + .35) / total * 100, (INICIO + (i + 1) * PASSO) / total * 100
+                css += f".s{i}{{opacity:0;animation:s{i} {total:.2f}s step-end infinite}}@keyframes s{i}{{0%{{opacity:0}}{a:.3f}%{{opacity:1}}{z:.3f}%,100%{{opacity:0}}}}"
+                o += selo(x["tipo"], posicao(i).parse_san(x["san"]).to_square, L, f' class="s{i}"')
             # fim: o lance que vale o título, com um respiro depois do último lance
             d = (INICIO + N * PASSO + .9) / total * 100
             css += f".dec{{animation:dec {total:.2f}s infinite}}@keyframes dec{{0%,{d:.2f}%{{opacity:0}}{d + .5:.2f}%,100%{{opacity:1}}}}.alvo{{animation:alvo 1s ease-in-out infinite alternate}}@keyframes alvo{{from{{stroke-opacity:.35}}}}"
@@ -407,7 +423,7 @@ def abertura():
                          + f'<g transform="translate(56 272)">{jogo}</g>' + p + aviso(32, 920) + t("Defesa Siciliana, variante Prins", 28, 32, 1080, c["fraco"], peso=600, larg=95) + f'<g transform="translate(20 1104)">{graf}</g>')
                 w, h = 650, 1212
             css += c3
-            svg(f"abertura{forma}-{tema}.svg", w, h, f'<path fill="{c["fundo"]}" d="M0 0h{w}v{h}H0z"/>' + letras.defs() + corpo, "Lucas Rikelmi. Software que resolve operação. Carlsen contra Karjakin, 2016, lance a lance.", css)
+            svg(f"abertura{forma}-{tema}.svg", w, h, f'<path fill="{c["fundo"]}" d="M0 0h{w}v{h}H0z"/>' + letras.defs() + f"<defs>{selos()}</defs>" + corpo, "Lucas Rikelmi. Software que resolve operação. Carlsen contra Karjakin, 2016, lance a lance.", css)
 
 
 def respostas():
@@ -436,42 +452,72 @@ def respostas():
 
 # ── stack: peças que caem e fecham as linhas ─────────────────────────────────
 GRUPOS = {"f": (SOL, TINTA), "b": (ROXO, PAPEL), "d": ("#1f6b52", PAPEL), "e": ("#ef7f3a", TINTA)}
-LINHAS = [  # de cima para baixo; (grupo, símbolo, nome)
-    [("e", "docker", "Docker"), ("f", "tailwind", "Tailwind CSS"), ("b", "hibernate", "Hibernate")],
-    [("d", "powerbi", "Power BI"), ("e", "playwright", "Playwright"), ("f", "angular", "Angular 22")],
-    [("b", "node", "Node.js"), ("d", "duckdb", "DuckDB"), ("e", "azure", "Azure"), ("b", "csharp", "C#")],
-    [("f", "js", "JavaScript"), ("b", "python", "Python"), ("e", "actions", "GitHub Actions")],
-    [("e", "junit", "JUnit 5"), ("f", "react", "React 19"), ("f", "ts", "TypeScript")],
+LINHAS = [  # na ordem em que caem; (grupo, símbolo, nome)
     [("b", "java", "Java 17"), ("b", "springboot", "Spring Boot 3"), ("d", "postgres", "PostgreSQL")],
+    [("e", "junit", "JUnit 5"), ("f", "react", "React 19"), ("f", "ts", "TypeScript")],
+    [("e", "docker", "Docker"), ("b", "python", "Python"), ("e", "actions", "GitHub Actions")],
+    [("b", "node", "Node.js"), ("d", "duckdb", "DuckDB"), ("e", "azure", "Azure"), ("b", "csharp", "C# e .NET")],
+    [("d", "powerbi", "Power BI"), ("e", "playwright", "Playwright"), ("f", "angular", "Angular 22")],
+    [("f", "js", "JavaScript"), ("f", "tailwind", "Tailwind CSS"), ("b", "hibernate", "Hibernate")],
+    [("b", "security", "Spring Security"), ("d", "flyway", "Flyway"), ("e", "vitest", "Vitest"), ("b", "jwt", "JWT")],
+    [("f", "shadcn", "shadcn/ui"), ("f", "query", "TanStack Query"), ("f", "vite", "Vite"), ("d", "dax", "DAX")],
+    [("d", "parquet", "Parquet"), ("d", "leaflet", "Leaflet"), ("f", "canvas", "Canvas"), ("f", "html", "HTML e CSS")],
+    [("e", "caixa", "Testcontainers"), ("b", "openapi", "OpenAPI"), ("d", "gaveta", "IndexedDB")],
+    [("b", "cadeado", "AES-256-GCM"), ("b", "chave", "Argon2id"), ("b", "riscv", "RISC-V Assembly")],
+    [("e", "janelas", "Windows Server"), ("d", "planilha", "Excel e VBA"), ("b", "mcp", "MCP")],
 ]
 
 
 def stack():
+    """Cada linha que se completa pisca e some embaixo, e a próxima cai em cima. Todas usam o mesmo ciclo, só que em horas diferentes."""
     js = (SITE / "js/stack/simbolos.js").read_text().split("let folha")[0]
     S = json.loads(subprocess.check_output(["node", "-e", js + ";process.stdout.write(JSON.stringify(S))"]))
-    W, H, G, tam = 1280, 92, 6, 50
-    alt, n, css, pecas = len(LINHAS) * H + 40, 0, "", ""
-    total = 16
-    for i in range(len(LINHAS) - 1, -1, -1):
-        larg = [contorno(nome, tam, 800, 70)[1] + 64 + 48 for *_, nome in LINHAS[i]]
-        folga = (W - 40 - G * (len(larg) - 1) - sum(larg)) / len(larg)
-        assert folga > -8, (i, folga)
-        x, posicoes = 20, []
-        for l in larg:
-            posicoes.append((x, l + folga))
-            x += l + folga + G
-        for (g, s, nome), (px, pl) in sorted(zip(LINHAS[i], posicoes), key=lambda v: v[1][0] * (-1) ** i):
-            cor, ct = GRUPOS[g]
-            y, ini = 20 + i * H, .3 + n * .3
-            a, b = ini / total * 100, (ini + .5) / total * 100
-            css += f".q{n}{{animation:q{n} {total:.2f}s cubic-bezier(.5,0,.9,.6) infinite}}@keyframes q{n}{{0%,{a:.1f}%{{transform:translateY(-{y + H}px)}}{b:.1f}%,97%{{transform:none;opacity:1}}100%{{transform:none;opacity:0}}}}"
-            tx = px + (pl - larg[LINHAS[i].index((g, s, nome))]) / 2 + 24
-            pecas += (f'<g class="q{n}"><rect x="{px:.0f}" y="{y}" width="{pl:.0f}" height="{H - G}" rx="7" fill="{cor}"/>'
-                      f'<svg x="{tx:.0f}" y="{y + 19}" width="48" height="48" viewBox="{S[s][0]}" fill="{ct}" color="{ct}">{S[s][1]}</svg>'
-                      + t(nome, tam, tx + 64, y + 61, ct, peso=800, larg=70) + "</g>")
-            n += 1
+    W, H, G, tam, VISTA, T = 1280, 92, 6, 50, 6, 3.0
+    M = len(LINHAS)
+    linhas = []
+    for i, linha in enumerate(LINHAS):
+        # encolhe o texto só nas linhas apertadas
+        corpo = tam
+        while True:
+            larg_ = [contorno(nome, corpo, 800, 70)[1] + 112 for *_, nome in linha]
+            folga = (W - 40 - G * (len(linha) - 1) - sum(larg_)) / len(linha)
+            if folga >= -20:
+                break
+            corpo -= 1
+        x, ps = 20, []
+        for (g, s, nome), l in zip(linha, larg_):
+            pl, (cor, ct) = l + folga, GRUPOS[g]
+            tx = x + folga / 2 + 24
+            ps.append(f'<rect x="{x:.0f}" width="{pl:.0f}" height="{H - G}" rx="7" fill="{cor}"/><svg x="{tx:.0f}" y="19" width="48" height="48" viewBox="{S[s][0]}" fill="{ct}" color="{ct}">{S[s][1]}</svg>'
+                      + t(nome, corpo, tx + 64, 43 + corpo * .36, ct, peso=800, larg=70))
+            x += pl + G
+        linhas.append(ps)
+    total, alt = M * T, VISTA * H + 40
+    pc = lambda s: f"{s / total * 100:.2f}%"
+    # linha: entra no topo da pilha, desce uma casa por vez e some ao chegar ao chão completa
+    q = f"0%,{pc(T - .45)}{{transform:translateY(0);opacity:1}}"
+    for k in range(1, VISTA):
+        q += f"{pc(k * T - .2)}{{transform:translateY({k * H}px)}}{pc((k + 1) * T - .45)}{{transform:translateY({k * H}px);opacity:1}}"
+    q += f"{pc(VISTA * T - .44)}{{transform:translateY({(VISTA - 1) * H}px);opacity:1}}{pc(VISTA * T - .2)},100%{{transform:translateY({(VISTA - 1) * H}px);opacity:0}}"
+    css = (f".l{{animation:l {total}s infinite}}@keyframes l{{{q}}}"
+           f".b{{opacity:0;animation:b {total}s infinite}}@keyframes b{{0%,{pc(VISTA * T - 1)}{{opacity:0}}{pc(VISTA * T - .85)}{{opacity:.85}}{pc(VISTA * T - .7)}{{opacity:.1}}{pc(VISTA * T - .55)},{pc(VISTA * T - .2)}{{opacity:.9}}{pc(VISTA * T)},100%{{opacity:0}}}}"
+           f".p{{animation:p {total}s infinite}}@keyframes p{{0%{{transform:translateY(-110px);opacity:1;animation-timing-function:cubic-bezier(.5,0,.9,.6)}}{pc(.45)},{pc(total - .1)}{{transform:none;opacity:1}}{pc(total - .05)},100%{{transform:translateY(-110px);opacity:0}}}}")
+    anim = parado = ""
+    for i, ps in enumerate(linhas):
+        # hora desta linha no segundo zero: as VISTA primeiras já estão na pilha, a primeira no chão
+        hora = (VISTA - 1 - i) * T if i < VISTA else (VISTA - 1 - i) * T + total
+        ordem = ps if i % 2 else ps[::-1]
+        casa = VISTA - 1 - i
+        css += f".l{i}{{animation-delay:-{hora + T * .5:.2f}s;" + (f"transform:translateY({casa * H}px)" if casa >= 0 else "opacity:0") + "}"
+        # as peças caem uma de cada vez, dentro do tempo da linha
+        pecas = "".join(f'<g class="p" style="animation-delay:{-(hora + T * .5) + j * .55:.2f}s">{o}</g>' for j, o in enumerate(ordem))
+        anim += f'<g class="l l{i}">{pecas}<rect class="b" x="20" width="{W - 40}" height="{H - G}" rx="7" fill="#fff" style="animation-delay:-{hora + T * .5:.2f}s"/></g>'
+        parado += f'<g transform="translate(0 {20 + (M - 1 - i) * H})">{"".join(ps)}</g>'
     for tema, c in TEMAS.items():
-        svg(f"stack-{tema}.svg", W, alt, f'<path fill="{c["fundo"]}" d="M0 0h{W}v{alt}H0z"/>{pecas}', "Stack de Lucas Rikelmi em peças que se encaixam", css)
+        svg(f"stack-{tema}.svg", W, alt, f'<path fill="{c["fundo"]}" d="M0 0h{W}v{alt}H0z"/><g transform="translate(0 20)">{anim}</g>', "Stack de Lucas Rikelmi em peças que caem, completam a linha e somem", css)
+        svg(f"stack-completa-{tema}.svg", W, M * H + 34, f'<path fill="{c["fundo"]}" d="M0 0h{W}v{M * H + 34}H0z"/>{parado}', "Stack completa de Lucas Rikelmi em peças encaixadas")
+        w = contorno("Ver a stack completa", 29, 700, 88)[1] + 100
+        svg(f"ver-stack-{tema}.svg", round(w), 72, f'<rect width="{w:.0f}" height="72" rx="36" fill="{SOL}"/><path fill="{TINTA}" d="M28 22h13v13H28zM43 22h13v13H43zM43 37h13v13H43z"/>' + t("Ver a stack completa", 29, 70, 46, TINTA, peso=700, larg=88), "Ver a stack completa")
 
 
 # ── botões dos links ─────────────────────────────────────────────────────────
