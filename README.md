@@ -43,7 +43,7 @@ A partida lá em cima é a última do desempate do Mundial de 2016. Ela para aqu
 
 </details>
 
-<sub>Lances e tempo gasto em cada um: [ChessBase](https://en.chessbase.com/post/newsblog-wcc-carlsen-karjakin-2016-11-30-en). Avaliação: Stockfish 16, com os cortes de imprecisão, erro e erro grave do Lichess.</sub>
+*Lances e tempo gasto em cada um: [ChessBase](https://en.chessbase.com/post/newsblog-wcc-carlsen-karjakin-2016-11-30-en). Avaliação: Stockfish 16, com os cortes de imprecisão, erro e erro grave do Lichess.*
 
 ## O que eu construí
 
