@@ -743,9 +743,9 @@ def stack():
     for tema, c in TEMAS.items():
         for nome, corpo, css, filas in (("stack", baixo + cima, "".join(regras), FILAS), ("stack-completa", parado, cresce, PARADAS)):
             svg(f"{nome}-{tema}.svg", W, filas * CA + 32, f'<path fill="{c["fundo"]}" d="M0 0h{W}v{filas * CA + 32}H0z"/>{defs}<g transform="translate({X} 16)">{corpo}</g>', "Stack de Lucas Rikelmi em peças que caem, se encaixam e somem quando a fileira enche", css)
-        txt = "Parar e ver a stack completa"
-        w = contorno(txt, 29, 700, 88)[1] + 96
-        svg(f"ver-stack-{tema}.svg", round(w), 72, f'<rect width="{w:.0f}" height="72" rx="36" fill="{SOL}"/><path fill="{TINTA}" d="M30 23h9v26h-9zM46 23h9v26h-9z"/>' + t(txt, 29, 68, 46, TINTA, peso=700, larg=88), txt)
+        for arq, txt, ic in (("ver-stack", "Parar e ver a stack completa", "M30 23h9v26h-9zM46 23h9v26h-9z"), ("soltar-stack", "Soltar as peças", "M31 21l25 15-25 15z")):
+            w = contorno(txt, 29, 700, 88)[1] + 96
+            svg(f"{arq}-{tema}.svg", round(w), 72, f'<rect width="{w:.0f}" height="72" rx="36" fill="{SOL}"/><path fill="{TINTA}" d="{ic}"/>' + t(txt, 29, 68, 46, TINTA, peso=700, larg=88), txt)
 
 
 # ── botões dos links ─────────────────────────────────────────────────────────

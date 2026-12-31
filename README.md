@@ -145,19 +145,7 @@ Gestão de visitas de campo que lê CSV de milhões de linhas sem travar a aba e
 
 ## Com o que eu trabalho
 
-<details name="stack">
-<summary><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/ver-stack-escuro.svg"><img src="imagens/ver-stack-claro.svg" height="42" alt="Parar e ver a stack completa"></picture></summary>
-
-<picture><source media="(prefers-color-scheme: dark)" srcset="imagens/stack-completa-escuro.svg"><img src="imagens/stack-completa-claro.svg" width="100%" alt="Todas as ferramentas em peças encaixadas; a lista em texto, com o projeto de cada uma, está logo abaixo"></picture>
-
-</details>
-
-<details name="stack" open>
-<summary><i>Ver as peças caindo</i></summary>
-
-<picture><source media="(prefers-color-scheme: dark)" srcset="imagens/stack-escuro.svg"><img src="imagens/stack-claro.svg" width="100%" alt="Ferramentas da stack em peças que caem, se encaixam e somem quando as fileiras enchem. A lista em texto está logo abaixo"></picture>
-
-</details>
+<sup><sup><sup><sup><sup><sup><sup><sup><sup><sup><sup><sup><details name="stack" open><summary>Ferramentas da stack em peças que caem. A lista em texto está logo abaixo</summary><a id="stack-caindo" href="#user-content-stack-parada"><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/ver-stack-escuro.svg"><img src="imagens/ver-stack-claro.svg" height="42" alt="Parar e ver a stack completa"></picture></a><br><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/stack-escuro.svg"><img src="imagens/stack-claro.svg" width="100%" alt="Ferramentas da stack em peças que caem. A lista em texto está logo abaixo"></picture></details><details name="stack"><summary>Todas as ferramentas em peças encaixadas. A lista em texto está logo abaixo</summary><a id="stack-parada" href="#user-content-stack-caindo"><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/soltar-stack-escuro.svg"><img src="imagens/soltar-stack-claro.svg" height="42" alt="Soltar as peças"></picture></a><br><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/stack-completa-escuro.svg"><img src="imagens/stack-completa-claro.svg" width="100%" alt="Todas as ferramentas em peças encaixadas. A lista em texto está logo abaixo"></picture></details></sup></sup></sup></sup></sup></sup></sup></sup></sup></sup></sup></sup>
 
 - **Front-end:** React 19, TypeScript, Tailwind CSS, shadcn/ui, TanStack Query e Vite (Locadora); Angular 22 (Simulador); JavaScript, HTML e CSS sem framework (Candeia, Benigno, NEXO, Censo em mapa)
 - **Back-end:** Java 17, Spring Boot 3, Spring Security, JPA e Hibernate (Locadora); C# e .NET 10 ([servidor MCP do Candeia](https://github.com/LucasRikelmi/candeia-mcp)); Node.js e Python (Candeia)
