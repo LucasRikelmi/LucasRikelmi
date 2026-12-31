@@ -2,10 +2,12 @@
 """Analisa a partida da abertura com o Stockfish e grava ferramentas/partida.json.
 
 Uso: python3 ferramentas/analise.py <stockfish> <pasta com os .tsv de lichess-org/chess-openings>
-Os cortes são os do Lichess, em chance de vitória na escala de -1 a 1: 0,1 imprecisão, 0,2 erro, 0,3 erro grave.
-"Brilhante" não existe no Lichess. Aqui é o melhor lance do motor que entrega 3 pontos ou mais de material e não perde a vantagem.
+Tipos e cortes: os que o Chess.com publica em support.chess.com/en/articles/8572705, em pontos esperados (0 a 1) perdidos:
+excelente até 0,02, bom até 0,05, imprecisão até 0,10, erro até 0,20, erro grave acima disso.
+Brilhante: sacrifício de peça que é o melhor lance ou quase, não deixa a posição ruim e sem o qual a partida não estaria ganha.
+Ótimo (great): o único lance bom, sem contar a retomada de uma peça. O Chess.com ajusta a curva pelo rating e não publica a fórmula; aqui a curva é a do Lichess.
 """
-import csv, glob, json, math, pathlib, sys
+import csv, glob, json, math, pathlib, statistics, sys
 from concurrent.futures import ThreadPoolExecutor
 import chess, chess.engine
 
@@ -45,34 +47,33 @@ def avalia(faixa):
 
 with ThreadPoolExecutor(4) as t:
     ev = dict(x for l in t.map(avalia, [range(k, len(pos), 4) for k in range(4)]) for x in l)
-chance = lambda cp: 2 / (1 + math.exp(-0.00368208 * max(-1000, min(1000, cp)))) - 1
+pontos = lambda cp, lado: .5 + lado * (1 / (1 + math.exp(-0.00368208 * max(-1500, min(1500, cp)))) - .5)
 
 saida, abertura = [], None
 for i, san in enumerate(LANCES):
     p, lado = pos[i], 1 if i % 2 == 0 else -1
     m = p.parse_san(san)
-    antes, depois = ev[i][0][0], ev[i + 1][0][0]
-    perda = (chance(antes) - chance(depois)) * lado
+    antes, depois = pontos(ev[i][0][0], lado), pontos(ev[i + 1][0][0], lado)
     melhor = ev[i][0][2] == m.uci()
-    retoma = i > 0 and pos[i - 1].parse_san(LANCES[i - 1]).to_square == m.to_square
-    unico = melhor and not retoma and len(ev[i]) > 1 and (chance(antes) - chance(ev[i][1][0])) * lado >= 0.2
-    # material entregue: menor atacante legal contra a peça que andou, descontado o que ela capturou
+    perda = 0 if melhor else max(0, antes - depois)
+    outro = pontos(ev[i][1][0], lado) if len(ev[i]) > 1 else antes
+    # material entregue na casa de destino, descontado o que o lance capturou
     ataques = [x for x in pos[i + 1].legal_moves if x.to_square == m.to_square]
     ganho = VALOR[p.piece_type_at(m.to_square)] if p.piece_type_at(m.to_square) else 0
     vale = VALOR[p.piece_type_at(m.from_square)]
     troca = min((VALOR[pos[i + 1].piece_type_at(x.from_square)] for x in ataques), default=None)
     defendida = pos[i + 1].is_attacked_by(p.turn, m.to_square)
     entrega = 0 if troca is None else vale - ganho - (troca if defendida and troca else 0)
+    alvo = m.to_square - 8 * lado if p.is_en_passant(m) else m.to_square
+    retoma = i > 0 and pos[i - 1].parse_san(LANCES[i - 1]).to_square == alvo
     if pos[i + 1].epd() in livro:
         tipo, abertura = "abertura", livro[pos[i + 1].epd()]
-    elif perda >= 0.3: tipo = "erro grave"
-    elif perda >= 0.2: tipo = "erro"
-    elif perda >= 0.1: tipo = "imprecisão"
-    elif melhor and entrega >= 3 and chance(depois) * lado > 0: tipo = "brilhante"
-    elif unico: tipo = "único"
+    elif vale > 1 and entrega >= 2 and perda <= .02 and depois >= .5 and outro < .9: tipo = "brilhante"
+    elif melhor and not retoma and antes - outro >= .10: tipo = "ótimo"
     elif melhor: tipo = "melhor"
-    else: tipo = "bom"
-    saida.append(dict(san=san, tipo=tipo, cp=depois, mate=ev[i + 1][0][1], perda=round(perda, 3), melhor=p.san(chess.Move.from_uci(ev[i][0][2])), eco=abertura))
+    else: tipo = next(n for n, c in (("excelente", .02), ("bom", .05), ("imprecisão", .10), ("erro", .20), ("erro grave", 9)) if perda <= c)
+    saida.append(dict(san=san, tipo=tipo, cp=ev[i + 1][0][0], mate=ev[i + 1][0][1], perda=round(perda, 3), outro=round(outro, 3),
+                      melhor=p.san(chess.Move.from_uci(ev[i][0][2])), eco=abertura if tipo == "abertura" else None))
 ultimo = max(i for i, s in enumerate(saida) if s["tipo"] == "abertura")
 relogio = [1500, 1500]
 for i, s in enumerate(saida):
@@ -80,6 +81,23 @@ for i, s in enumerate(saida):
         s["tipo"] = "abertura"
     relogio[i % 2] += 10 - GASTO[i]
     s["relogio"] = list(relogio)
-json.dump(dict(motor="Stockfish 16", nos=NOS, lances=saida), open(pathlib.Path(__file__).with_name("partida.json"), "w"), ensure_ascii=False, indent=0)
+
+
+def precisao(cor):
+    """Fórmula que o Lichess publica (lichess.org/page/accuracy): média de duas médias, a ponderada pela tensão e a harmônica."""
+    v = [50.0] + [100 * pontos(s["cp"], 1) for s in saida]
+    j = max(2, min(8, len(saida) // 10))
+    janelas = [v[:j]] * (j - 2) + [v[i:i + j] for i in range(len(v) - j + 1)]
+    itens = []
+    for i in range(cor, len(saida), 2):
+        q = (v[i] - v[i + 1]) * (1 if cor == 0 else -1)
+        nota = 100 if q <= 0 else max(0, min(100, 103.1668100711649 * math.exp(-0.04354415386753951 * q) - 3.166924740191411 + 1))
+        itens.append((nota, max(.5, min(12, statistics.pstdev(janelas[i])))))
+    pond = sum(n * p for n, p in itens) / sum(p for _, p in itens)
+    harm = len(itens) / sum(1 / max(n, 1e-9) for n, _ in itens)
+    return round((pond + harm) / 2, 1)
+
+
+json.dump(dict(motor="Stockfish 16", nos=NOS, precisao=[precisao(0), precisao(1)], lances=saida), open(pathlib.Path(__file__).with_name("partida.json"), "w"), ensure_ascii=False, indent=0)
 for i, s in enumerate(saida):
-    print(i // 2 + 1, "." if i % 2 == 0 else "…", s["san"], s["tipo"], s["cp"], s["mate"], s["perda"], s["melhor"], (s["eco"] or [""])[-1] if s["tipo"] == "abertura" else "")
+    print(i // 2 + 1, "." if i % 2 == 0 else "…", *s.values())

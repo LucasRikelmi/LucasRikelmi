@@ -1,5 +1,7 @@
 <picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="imagens/abertura-celular-escuro.svg"><source media="(max-width: 600px)" srcset="imagens/abertura-celular-claro.svg"><source media="(prefers-color-scheme: dark)" srcset="imagens/abertura-escuro.svg"><img src="imagens/abertura-claro.svg" width="100%" alt="Lucas Rikelmi. Software que resolve operação. Um tabuleiro repete Carlsen contra Karjakin, Mundial de 2016, lance a lance, com os relógios e a avaliação de cada lance."></picture>
 
+<a href="partida/00.md"><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/link-lances-escuro.svg"><img src="imagens/link-lances-claro.svg" height="42" alt="Ver a partida lance a lance, com botões de voltar e avançar"></picture></a>
+
 <a href="https://lucasrikelmi.dev"><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/link-portfolio-escuro.svg"><img src="imagens/link-portfolio-claro.svg" height="42" alt="Portfólio"></picture></a>
 <a href="https://lucasrikelmi.dev/curriculo/Curriculo_Lucas_Rikelmi.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/link-curriculo-escuro.svg"><img src="imagens/link-curriculo-claro.svg" height="42" alt="Currículo em PDF"></picture></a>
 <a href="https://www.linkedin.com/in/lucasrikelmi"><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/link-linkedin-escuro.svg"><img src="imagens/link-linkedin-claro.svg" height="42" alt="LinkedIn"></picture></a>
@@ -43,13 +45,15 @@ A partida lá em cima é a última do desempate do Mundial de 2016. Ela para aqu
 
 </details>
 
-*Lances e tempo gasto em cada um: [ChessBase](https://en.chessbase.com/post/newsblog-wcc-carlsen-karjakin-2016-11-30-en). Avaliação: Stockfish 16, com os cortes de imprecisão, erro e erro grave do Lichess.*
+*Lances e tempo gasto em cada um: [ChessBase](https://en.chessbase.com/post/newsblog-wcc-carlsen-karjakin-2016-11-30-en). Tipo de cada lance: Stockfish 16, com os [critérios que o Chess.com publica](https://support.chess.com/en/articles/8572705). Precisão: [fórmula do Lichess](https://lichess.org/page/accuracy).*
 
 ## O que eu construí
 
 <a href="https://candeia.lucasrikelmi.dev/exemplo/"><img src="imagens/candeia.webp" align="right" width="350" alt="Tela do projeto Candeia"></a>
 
 ### Candeia
+
+**96,1% dos endereços com número ficam a até 100 m do ponto do Censo**, em [municípios que não entraram no ajuste](https://github.com/LucasRikelmi/candeia#comparação-numa-amostra-nova).
 
 Biblioteca no npm que transforma endereço brasileiro em latitude e longitude. O índice do Censo tem um arquivo por município, e em cidade grande o navegador baixa só a fatia da rua pedida. Cada pull request mede o acerto em 14 mil endereços e falha se algum grupo piorar mais de 1 ponto.
 
@@ -63,7 +67,9 @@ Biblioteca no npm que transforma endereço brasileiro em latitude e longitude. O
 
 ### Locadora
 
-Sistema de aluguel de carros com API em Spring Boot e telas em React, publicado na Azure com Docker. O contrato trava o veículo no PostgreSQL, então pedidos simultâneos não alugam o mesmo carro duas vezes. Para entrar: <code>gestor</code> e <code>locadora-demo</code>.
+**8 pedidos ao mesmo tempo, 1 contrato.** É um [teste automático](https://github.com/LucasRikelmi/locadora/blob/main/api/src/test/java/org/locadora/locadora_api/service/ContratoServiceTest.java#L148), com PostgreSQL de verdade.
+
+Sistema de aluguel de carros com API em Spring Boot e telas em React, publicado na Azure com Docker. O contrato trava o veículo no banco, então ninguém aluga o mesmo carro duas vezes. Para entrar: <code>gestor</code> e <code>locadora-demo</code>.
 
 <i>Java 17, Spring Boot 3, PostgreSQL, React, TypeScript</i>
 
@@ -75,7 +81,9 @@ Sistema de aluguel de carros com API em Spring Boot e telas em React, publicado 
 
 ### Simulador RV32
 
-Roda assembly RISC-V no navegador, com parte do RV32I, e conta onde cada ciclo é gasto: cache, barramento, DMA ou interrupção. O núcleo em TypeScript é testado à parte da tela.
+**34 instruções do RV32I e 8 pseudoinstruções**, com [montador próprio](https://github.com/LucasRikelmi/simulador-rv32#o-que-ele-simula).
+
+Roda assembly RISC-V no navegador e conta onde cada ciclo é gasto: cache, barramento, DMA ou interrupção. O núcleo em TypeScript é testado à parte da tela.
 
 <i>TypeScript, Angular, Vitest</i>
 
@@ -87,7 +95,9 @@ Roda assembly RISC-V no navegador, com parte do RV32I, e conta onde cada ciclo �
 
 ### Censo em mapa
 
-Um pipeline soma 111 milhões de linhas do CNEFE por município, e o total de endereços bate com o publicado pelo IBGE. O resultado abre em um mapa feito em canvas, sem biblioteca, e em um relatório do Power BI.
+**111 milhões de linhas somadas**, com total igual ao que o IBGE publica.
+
+Um pipeline agrupa o cadastro de endereços do Censo por município. O resultado abre em um mapa feito em canvas, sem biblioteca, e em um relatório do Power BI.
 
 <i>Python, DuckDB, Canvas, Power BI</i>
 

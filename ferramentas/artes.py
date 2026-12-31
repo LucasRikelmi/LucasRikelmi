@@ -81,7 +81,8 @@ PECAS = {
     "q": '<path d="M20 26l15 18 5-27 10 25 10-25 5 27 15-18-10 48H30zM26 74h48v13H26z"/><circle cx="20" cy="23" r="5"/><circle cx="40" cy="14" r="5"/><circle cx="60" cy="14" r="5"/><circle cx="80" cy="23" r="5"/>',
     "k": '<path d="M46 8h8v8h8v8h-8v10h-8V24h-8v-8h8zM50 34c14-10 34-2 27 17-3 9-9 15-11 23H34c-2-8-8-14-11-23-7-19 13-27 27-17zM26 74h48v13H26z"/>',
 }
-DADOS = json.loads(pathlib.Path(__file__).with_name("partida.json").read_text())["lances"]
+PARTIDA = json.loads(pathlib.Path(__file__).with_name("partida.json").read_text())
+DADOS = PARTIDA["lances"]
 SANS = [x["san"] for x in DADOS]
 
 
@@ -154,10 +155,67 @@ def tabuleiro(b0, lances, L, tema, k, passo=1.4, pausa=6.0, inicio=.8, anda=.55)
     return o, css, b
 
 
-TIPOS = {"abertura": ("#8a6f4d", PAPEL, None), "bom": ("#4f8f6b", PAPEL, None), "melhor": ("#1f6b52", PAPEL, None), "único": ("#1a62c6", PAPEL, "!"),
-         "imprecisão": (SOL, TINTA, "?!"), "erro": ("#ef7f3a", TINTA, "?"), "erro grave": ("#c42f3d", PAPEL, "??"), "brilhante": ("#0f8f9c", PAPEL, "!!")}
+# cor do selo, cor da letra e marca sobre a casa
+TIPOS = {"abertura": ("#8a6f4d", PAPEL, None), "bom": ("#4f8f6b", PAPEL, None), "excelente": ("#3b8a5f", PAPEL, None), "melhor": ("#1f6b52", PAPEL, None),
+         "ótimo": ("#1a62c6", PAPEL, "!"), "imprecisão": (SOL, TINTA, "?!"), "erro": ("#ef7f3a", TINTA, "?"), "erro grave": ("#c42f3d", PAPEL, "??"),
+         "brilhante": ("#0f8f9c", PAPEL, "!!")}
 PT = str.maketrans("KQRBN", "RDTBC")
 PASSO, INICIO, PAUSA = .85, 1.0, 10.0
+
+
+def larg(txt, *f):
+    return sum(contorno(ch, *f)[1] for ch in txt)
+
+
+def chance(x):
+    return max(.03, min(.97, 1 / (1 + 2.718281828 ** (-.00368208 * max(-1500, min(1500, x["cp"]))))))
+
+
+def desenha_hora(letras, seg, vez, urgente):
+    s = f"{seg // 60}:{seg % 60:02}"
+    return (f'<rect width="112" height="44" rx="6" fill="{("#c42f3d" if urgente else SOL) if vez else "#3a3054"}"/>'
+            + letras(s, 32, 104 - larg(s, 32, 800, 88), 33, TINTA if vez and not urgente else PAPEL, 800, 88))
+
+
+def caixa(y, faixa, cor):
+    """Faixa do jogador: cor das peças, nome e precisão na partida inteira."""
+    nome = ("Magnus Carlsen", "Sergey Karjakin")[cor]
+    prec = f"{PARTIDA['precisao'][cor]:.0f}% de precisão"
+    return (f'<rect x="-34" y="{y - 4}" width="{faixa}" height="52" rx="8" fill="#241a3d"/><rect x="-22" y="{y + 9}" width="26" height="26" rx="4" fill="{(PAPEL, TINTA)[cor]}" stroke="#b7a0f2" stroke-width="2"/>'
+            + t(nome, 29, 18, y + 32, PAPEL, peso=700, larg=88) + t(prec, 20, faixa - 34 - 128, y + 30, "#c9bfe6", peso=600, larg=88, a="f"))
+
+
+def selo(tipo, casa, L, extra=""):
+    fundo, letra, marca = TIPOS[tipo]
+    x, y = xy(casa, L)
+    x, y = min(x + L - 6, 8 * L - 16), max(y + 6, 16)
+    return f'<g{extra}><circle cx="{x}" cy="{y}" r="17" fill="{fundo}" stroke="{TINTA}" stroke-width="2.5"/>' + t(marca, 22, x, y + 8, letra, a="m") + "</g>"
+
+
+def estados():
+    """Um tabuleiro parado por lance, para as páginas de partida/. Um arquivo só serve aos dois temas."""
+    pasta = SAI / "partida"
+    pasta.mkdir(exist_ok=True)
+    L = 62
+    T8, faixa = 8 * L, 8 * L + 41
+    for n in range(len(DADOS) + 1):
+        letras = Letras()
+        o, *_ = tabuleiro(posicao(n), [], L, "claro", "a")
+        p = chance(DADOS[n - 1]) if n else .5
+        if n:
+            m = posicao(n - 1).parse_san(SANS[n - 1])
+            casas = "".join("M{} {}h{L}v{L}h-{L}z".format(*xy(s, L), L=L) for s in (m.from_square, m.to_square))
+            # entre as casas e as peças
+            k = o.index("<g>")
+            o = o[:k] + f'<path fill="{SOL}" fill-opacity=".7" d="{casas}"/>' + o[k:]
+            if TIPOS[DADOS[n - 1]["tipo"]][2]:
+                o += selo(DADOS[n - 1]["tipo"], m.to_square, L)
+        rel = DADOS[n - 1]["relogio"] if n else [1500, 1500]
+        vivo = n < len(DADOS)
+        hs = "".join(f'<g transform="translate({faixa - 34 - 112} {y})">{desenha_hora(letras, rel[c], vivo and n % 2 == c, rel[c] < 60)}</g>' for c, y in ((1, -67), (0, T8 + 21)))
+        corpo = (f'<g transform="translate(42 79)"><path fill="{TINTA}" d="M-34-7h16v{T8 + 14}h-16z"/><path fill="{PAPEL}" d="M-34 {T8 + 7}h16v-{(T8 + 14) * p:.0f}h-16z"/>'
+                 f'<path fill="none" stroke="#7a5cc9" stroke-width="2" d="M-34-7h16v{T8 + 14}h-16z"/>{o}{caixa(-67, faixa, 1)}{caixa(T8 + 21, faixa, 0)}{hs}</g>')
+        svg(f"partida/{n:02}.svg", faixa + 16, T8 + 160, letras.defs() + corpo, f"Posição depois do lance {(n + 1) // 2}" if n else "Posição inicial")
 
 
 def abertura():
@@ -175,13 +233,8 @@ def abertura():
         return f'<svg x="{x}" y="{y}" width="{w}" height="{h}" viewBox="0 0 {w} {h}"><g class="{k}">{q}</g></svg>', css
 
     letras = Letras()
-    larg = lambda txt, *f: sum(contorno(ch, *f)[1] for ch in txt)
-    chance = lambda x: max(.03, min(.97, 1 / (1 + 2.718281828 ** (-.00368208 * max(-1500, min(1500, x["cp"]))))))
-
-    def hora(seg, vez, urgente):
-        s = f"{seg // 60}:{seg % 60:02}"
-        return (f'<rect width="112" height="44" rx="6" fill="{("#c42f3d" if urgente else SOL) if vez else "#3a3054"}"/>'
-                + letras(s, 32, 104 - larg(s, 32, 800, 88), 33, TINTA if vez and not urgente else PAPEL, 800, 88))
+    def hora(*a):
+        return desenha_hora(letras, *a)
 
     def lado(cor):  # relógio aceso é o de quem vai jogar
         return [hora((DADOS[i - 1]["relogio"] if i else [1500, 1500])[cor], i % 2 == cor, (DADOS[i - 1]["relogio"][cor] if i else 1500) < 60) for i in range(N + 1)]
@@ -208,13 +261,10 @@ def abertura():
             T8 = 8 * L
             # selos sobre a casa de destino
             for i, x in enumerate(DADOS[:N]):
-                fundo, letra, marca = TIPOS[x["tipo"]]
-                if marca and x["tipo"] != "único":
-                    px, py = xy(posicao(i).parse_san(x["san"]).to_square, L)
+                if TIPOS[x["tipo"]][2]:
                     a, z = (INICIO + i * PASSO + .35) / total * 100, (INICIO + (i + 1) * PASSO) / total * 100
-                    px, py = min(px + L - 6, T8 - 16), max(py + 6, 16)
                     css += f".s{i}{{opacity:0;animation:s{i} {total:.2f}s step-end infinite}}@keyframes s{i}{{0%{{opacity:0}}{a:.3f}%{{opacity:1}}{z:.3f}%,100%{{opacity:0}}}}"
-                    o += f'<g class="s{i}"><circle cx="{px}" cy="{py}" r="17" fill="{fundo}" stroke="{TINTA}" stroke-width="2.5"/>' + t(marca, 22, px, py + 8, letra, a="m") + "</g>"
+                    o += selo(x["tipo"], posicao(i).parse_san(x["san"]).to_square, L, f' class="s{i}"')
             # barra de avaliação
             pts = [.5] + [chance(x) for x in DADOS[:N]]
             css += f".bar{{transform:scaleY({pts[-1]:.3f});animation:bar {total:.2f}s infinite}}@keyframes bar{{" + "".join(
@@ -225,10 +275,7 @@ def abertura():
             kp, c1 = tira("rp", faixa - 34 - 112, -67, 112, 44, lado(1))
             kb, c2 = tira("rb", faixa - 34 - 112, T8 + 21, 112, 44, lado(0))
             css += c1 + c2
-            def caixa(y, nome, cor):
-                return (f'<rect x="-34" y="{y - 4}" width="{faixa}" height="52" rx="8" fill="#241a3d"/><rect x="-22" y="{y + 9}" width="26" height="26" rx="4" fill="{cor}" stroke="#b7a0f2" stroke-width="2"/>'
-                        + t(nome, 29, 18, y + 32, PAPEL, peso=700, larg=88))
-            jogo = (barra + o + caixa(-67, "Sergey Karjakin", TINTA) + caixa(T8 + 21, "Magnus Carlsen", PAPEL) + kp + kb)
+            jogo = (barra + o + caixa(-67, faixa, 1) + caixa(T8 + 21, faixa, 0) + kp + kb)
             # gráfico da avaliação, com o cursor no lance atual
             gw, gh = (600, 84) if not forma else (610, 84)
             linha = " ".join(f"{i * gw / N:.1f},{gh - p * gh:.1f}" for i, p in enumerate(pts))
@@ -328,11 +375,16 @@ def botoes():
             w = contorno(nome, 24, 700, 95)[1] + 76
             svg(f"link-{k}-{tema}.svg", round(w), 52, f'<rect width="{w:.0f}" height="52" rx="26" fill="{c["botao"]}"/><svg x="20" y="14" width="24" height="24" viewBox="0 0 24 24" fill="{c["texto"]}" color="{c["texto"]}">{ic}</svg>'
                 + t(nome, 24, 54, 34.5, c["texto"], peso=700, larg=95), nome)
+        for k, d in {"inicio": "M6 5v14M19 5l-9 7 9 7z", "volta": "M16 5l-9 7 9 7z", "avanca": "M8 5l9 7-9 7z", "fim": "M18 5v14M5 5l9 7-9 7z"}.items():
+            svg(f"nav-{k}-{tema}.svg", 84, 52, f'<rect width="84" height="52" rx="26" fill="{SOL}"/><g transform="translate(28 12) scale(1.17)" fill="{TINTA}" stroke="{TINTA}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="{d}"/></g>', k)
+        w = contorno("Ver lance a lance", 24, 700, 95)[1] + 84
+        svg(f"link-lances-{tema}.svg", round(w), 52, f'<rect width="{w:.0f}" height="52" rx="26" fill="{SOL}"/><path fill="{TINTA}" d="M24 16l16 10-16 10z"/>' + t("Ver lance a lance", 24, 54, 34.5, TINTA, peso=700, larg=95), "Ver lance a lance")
         svg(f"github-{tema}.svg", 24, 24, f'<g fill="{c["texto"]}">{gh}</g>', "GitHub")
         svg(f"abrir-{tema}.svg", 24, 24, f'<g color="{c["texto"]}">' + tr.format("M7 17L17 7M8.500 7H17v8.500") + "</g>", "Abrir")
 
 
 abertura()
+estados()
 respostas()
 stack()
 botoes()
