@@ -1,13 +1,13 @@
 <picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="imagens/abertura-celular-escuro.svg"><source media="(max-width: 600px)" srcset="imagens/abertura-celular-claro.svg"><source media="(prefers-color-scheme: dark)" srcset="imagens/abertura-escuro.svg"><img src="imagens/abertura-claro.svg" width="100%" alt="Lucas Rikelmi. Software que resolve operação. Um tabuleiro repete Carlsen contra Karjakin, Mundial de 2016, lance a lance, com os relógios e a avaliação de cada lance."></picture>
 
-<a href="partida/00.md"><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/link-lances-escuro.svg"><img src="imagens/link-lances-claro.svg" height="42" alt="Ver a partida lance a lance, com botões de voltar e avançar"></picture></a>
+<a href="https://raw.githubusercontent.com/LucasRikelmi/LucasRikelmi/main/imagens/partida.svg#n0"><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/link-lances-escuro.svg"><img src="imagens/link-lances-claro.svg" height="42" alt="Ver a partida lance a lance, com botões de voltar e avançar"></picture></a>
 
 <a href="https://lucasrikelmi.dev"><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/link-portfolio-escuro.svg"><img src="imagens/link-portfolio-claro.svg" height="42" alt="Portfólio"></picture></a>
 <a href="https://lucasrikelmi.dev/curriculo/Curriculo_Lucas_Rikelmi.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/link-curriculo-escuro.svg"><img src="imagens/link-curriculo-claro.svg" height="42" alt="Currículo em PDF"></picture></a>
 <a href="https://www.linkedin.com/in/lucasrikelmi"><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/link-linkedin-escuro.svg"><img src="imagens/link-linkedin-claro.svg" height="42" alt="LinkedIn"></picture></a>
 <a href="mailto:lucas@lucasrikelmi.dev"><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/link-email-escuro.svg"><img src="imagens/link-email-claro.svg" height="42" alt="E-mail: lucas@lucasrikelmi.dev"></picture></a>
 
-Moro em Aparecida de Goiânia, estudo Ciência da Computação na PUC Goiás e procuro estágio em desenvolvimento ou dados, remoto ou em Goiânia e região.
+Moro em Aparecida de Goiânia, estudo Ciência da Computação na PUC Goiás e procuro estágio em desenvolvimento ou dados, remoto ou em Goiânia e região. Os seis projetos desta página estão no ar e abrem sem instalar nada.
 
 ## Um lance vale o título mundial
 

@@ -212,34 +212,116 @@ def decisivo(L, linhas, ameaca):
     return o
 
 
-def estados():
-    """Um tabuleiro parado por lance, para as páginas de partida/. Um arquivo só serve aos dois temas."""
-    pasta = SAI / "partida"
-    pasta.mkdir(exist_ok=True)
-    L = 62
-    T8, faixa = 8 * L, 8 * L + 41
-    for n in range(len(DADOS) + 1):
-        letras = Letras()
-        o, *_ = tabuleiro(posicao(n), [], L, "claro", "a")
-        p = chance(DADOS[n - 1]) if n else .5
+def navegavel():
+    """partida.svg: a partida inteira em um arquivo, sem JavaScript. O contador é o fim do endereço (#n0 a #n99) e cada botão é um link
+    para o número vizinho. O CSS lê o contador com :target e entrega a cada peça a casa dela naquele estado, por variável."""
+    N, b, letras = len(DADOS), chess.Board(), Letras()
+    onde = {sq: i for i, sq in enumerate(chess.SQUARES[k] for k in range(64) if b.piece_at(k))}
+    pecas = [(b.piece_at(sq), sq) for sq in onde]
+    # posição de cada peça em cada estado, em casas a partir da casa inicial
+    regras, css = [], ""
+    casa = {i: sq for sq, i in onde.items()}
+    for n in range(N + 1):
         if n:
+            m = b.parse_san(SANS[n - 1])
+            alvo = m.to_square if not b.is_en_passant(m) else chess.square(chess.square_file(m.to_square), chess.square_rank(m.from_square))
+            if alvo in onde:
+                casa[onde.pop(alvo)] = None
+            if b.is_castling(m):
+                y = chess.square_rank(m.to_square)
+                de, pa = (7, 5) if b.is_kingside_castling(m) else (0, 3)
+                i = onde[chess.square(pa, y)] = onde.pop(chess.square(de, y))
+                casa[i] = chess.square(pa, y)
+            i = onde[m.to_square] = onde.pop(m.from_square)
+            casa[i] = m.to_square
+            b.push(m)
+            assert {sq: pecas[i][0].color for sq, i in onde.items()} == {sq: q.color for sq, q in b.piece_map().items()}
+        v = [f"--b:{chance(DADOS[n - 1]) if n else .5:.3f}"]
+        for i, (_, ini) in enumerate(pecas):
+            if casa[i] is None:
+                v.append(f"--o{i}:0")
+            else:
+                (x, y), (x0, y0) = xy(casa[i], 100), xy(ini, 100)
+                if (x, y) != (x0, y0):
+                    v.append(f"--p{i}:translate({x - x0}px,{y - y0}px)")
+        css += f"#n{n}:target~svg{{{';'.join(v)}}}#n{n}:target~svg .e{n}{{display:inline}}"
+    css = ("svg{color:#1d1533}.fundo{fill:#f1ecfd}@media(prefers-color-scheme:dark){svg{color:#fdfcff}.fundo{fill:#1a132e}}"
+           + ".bar{transform:scaleY(var(--b,.5));transition:transform .25s}" + "".join(f".p{i}{{transform:var(--p{i},none);opacity:var(--o{i},1)}}" for i in range(32))
+           + ".pc{transition:transform .22s ease-out,opacity .1s .15s}.e{display:none}.e0{display:inline}:target:not(#n0)~svg .e0{display:none}"
+           + "a{cursor:pointer}a:focus-visible,a:hover{opacity:.75}.alvo{animation:alvo 1s ease-in-out infinite alternate}@keyframes alvo{from{stroke-opacity:.35}}"
+           + "@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}"
+           + ".em-pe{display:none}@media(max-aspect-ratio:1/1){.em-pe{display:inline}.deitado{display:none}}" + css)
+    PERFIL = "https://github.com/LucasRikelmi"
+    ICONE = {"Início": "M6 5v14M19 5l-9 7 9 7z", "Voltar": "M16 5l-9 7 9 7z", "Avançar": "M8 5l9 7-9 7z", "Fim": "M18 5v14M5 5l9 7-9 7z"}
+
+    def nome(n):
+        return "Posição inicial" if not n else f"{(n + 1) // 2}.{'' if n % 2 else '..'} {SANS[n - 1].translate(PT) if SANS[n - 1][0] != 'O' else SANS[n - 1].replace('O', '0')}"
+
+    def recado(n):
+        if n in (0, N - 1, N):
+            return {0: "Mundial de 2016, última partida do desempate.", N - 1: "Escolha o lance 50 no perfil.", N: "Carlsen entrega a dama e fica com o título."}[n]
+        x = DADOS[n - 1]
+        if x["tipo"] == "abertura":
+            return "Defesa Siciliana." if n > 1 else "Peão do rei."
+        if x["tipo"] in ("melhor", "ótimo"):
+            return "É o lance preferido do Stockfish."
+        return f"O Stockfish prefere {x['melhor'].translate(PT)}."
+
+    def cena(L, em_pe):
+        T8, faixa, e = 8 * L, 8 * L + 41, L / 100
+        o = (f'<path fill="{TINTA}" d="M-34-7h16v{T8 + 14}h-16z"/><g transform="translate(-34 {T8 + 7}) scale(1 -1)"><path class="bar" fill="{PAPEL}" d="M0 0h16v{T8 + 14}H0z"/></g>'
+             f'<path fill="none" stroke="#7a5cc9" stroke-width="2" d="M-34-7h16v{T8 + 14}h-16z"/>' + tabuleiro(chess.Board(None), [], L, "claro", "z")[0])
+        for n in range(1, N + 1):
             m = posicao(n - 1).parse_san(SANS[n - 1])
-            casas = "".join("M{} {}h{L}v{L}h-{L}z".format(*xy(s, L), L=L) for s in (m.from_square, m.to_square))
-            # entre as casas e as peças
-            k = o.index("<g>")
-            o = o[:k] + f'<path fill="{SOL}" fill-opacity=".7" d="{casas}"/>' + o[k:]
-        if n == 98:
-            o += decisivo(L, ("Lance 50", "vale o título"), True)
-        if n == 99:
-            o += decisivo(L, ("Brilhante", "Karjakin abandona"), False)
-        if n and TIPOS[DADOS[n - 1]["tipo"]][2]:
-            o += selo(DADOS[n - 1]["tipo"], m.to_square, L)
-        rel = DADOS[n - 1]["relogio"] if n else [1500, 1500]
-        vivo = n < len(DADOS)
-        hs = "".join(f'<g transform="translate({faixa - 34 - 112} {y})">{desenha_hora(letras, rel[c], vivo and n % 2 == c, rel[c] < 60)}</g>' for c, y in ((1, -67), (0, T8 + 21)))
-        corpo = (f'<g transform="translate(42 79)"><path fill="{TINTA}" d="M-34-7h16v{T8 + 14}h-16z"/><path fill="{PAPEL}" d="M-34 {T8 + 7}h16v-{(T8 + 14) * p:.0f}h-16z"/>'
-                 f'<path fill="none" stroke="#7a5cc9" stroke-width="2" d="M-34-7h16v{T8 + 14}h-16z"/>{o}{caixa(-67, faixa, 1)}{caixa(T8 + 21, faixa, 0)}{hs}</g>')
-        svg(f"partida/{n:02}.svg", faixa + 16, T8 + 160, letras.defs() + corpo, f"Posição depois do lance {(n + 1) // 2}" if n else "Posição inicial")
+            o += f'<path class="e e{n}" fill="{SOL}" fill-opacity=".7" d="' + "".join("M{} {}h{L}v{L}h-{L}z".format(*xy(q, L), L=L) for q in (m.from_square, m.to_square)) + '"/>'
+        o += f'<g transform="scale({e})" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">'
+        for i, (q, sq) in enumerate(pecas):
+            cor = f'fill="{PAPEL}" stroke="{TINTA}"' if q.color else f'fill="{TINTA}" stroke="#efe9fd"'
+            o += '<g class="pc p{}"><g transform="translate({} {})" {}>{}</g></g>'.format(i, *xy(sq, 100), cor, PECAS[q.symbol().lower()])
+        o += "</g>" + caixa(-67, faixa, 1) + caixa(T8 + 21, faixa, 0)
+        lado = ""
+        esc = 1.35 if em_pe else 1
+        for n in range(N + 1):
+            x = DADOS[n - 1] if n else None
+            rel = x["relogio"] if n else [1500, 1500]
+            o += f'<g class="e e{n}">' + "".join(f'<g transform="translate({faixa - 146} {y})">{desenha_hora(letras, rel[c], n < N and n % 2 == c, rel[c] < 60)}</g>' for c, y in ((1, -67), (0, T8 + 21)))
+            if n >= 98:
+                o += decisivo(L, ("Lance 50", "vale o título") if n == 98 else ("Brilhante", "Karjakin abandona"), n == 98)
+            if n and TIPOS[x["tipo"]][2]:
+                o += selo(x["tipo"], posicao(n - 1).parse_san(x["san"]).to_square, L)
+            o += "</g>"
+            # texto do estado e botões
+            lado += f'<g class="e e{n}">' + letras(nome(n), 60, 0, 54, "currentColor", larg=75)
+            if n:
+                fundo, letra, _ = TIPOS[x["tipo"]]
+                w = larg(x["tipo"], 27, 800, 88)
+                av = f"mate em {abs(x['mate'])}" if x["mate"] is not None else f"{x['cp'] / 100:+.1f}".replace(".", ",").replace("-", "−")
+                lado += f'<rect y="74" width="{w + 32:.0f}" height="42" rx="6" fill="{fundo}"/>' + letras(x["tipo"], 27, 16, 104, letra, 800, 88) + letras(av, 27, w + 52, 104, "currentColor", 700, 88)
+            r = letras(recado(n), 27, 0, 152, "currentColor", 600, 88)
+            lado += f'<a href="{PERFIL}#um-lance-vale-o-t%C3%ADtulo-mundial"><path fill="none" pointer-events="all" d="M0 124h560v40H0z"/>{r}<path stroke="{SOL}" stroke-width="3" d="M0 162h{larg(recado(n), 27, 600, 88):.0f}"/></a>' if n == 98 else r
+            for j, (k, d) in enumerate(zip(ICONE, (0, max(0, n - 1), min(N, n + 1), N))):
+                lado += (f'<a href="#n{d}" aria-label="{k}"><g transform="translate({j * 146} 190)"><rect width="134" height="84" rx="42" fill="{SOL}"/><g transform="translate(43 18) scale(2)" fill="{TINTA}" stroke="{TINTA}" '
+                         f'stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{ICONE[k]}"/></g></g></a>')
+            lado += "</g>"
+        if not em_pe:  # lista de lances; no celular os alvos ficariam pequenos demais para o dedo
+            for n in range(1, N + 1):
+                col, lin = divmod((n - 1) // 2, 10)
+                x, y = col * 118 + (28 if n % 2 else 74), 312 + lin * 28
+                san = SANS[n - 1].translate(PT) if n < N else "?"
+                if n % 2:
+                    lado += f'<g opacity=".7">{letras(f"{(n + 1) // 2}.", 18, col * 118, y + 19, "currentColor", 600, 75)}</g>'
+                san = san.replace("O", "0")
+                lado += (f'<a href="#n{n}" aria-label="{nome(n) if n < N else "Lance 50"}"><path fill="none" pointer-events="all" d="M{x - 3} {y}h45v27h-45z"/><path class="e e{n}" fill="{SOL}" fill-opacity=".45" d="M{x - 3} {y}h44v26h-44z"/>'
+                         + letras(san, 18, x, y + 19, "currentColor", 700, 75) + "</a>")
+        volta = lambda y: f'<a href="{PERFIL}"><path fill="none" pointer-events="all" d="M0 {y - 28}h260v42H0z"/>' + letras("Voltar ao perfil", 25, 0, y, "currentColor", 700, 88) + f'<path stroke="{SOL}" stroke-width="3" d="M0 {y + 8}h{larg("Voltar ao perfil", 25, 700, 88):.0f}"/></a>'
+        if em_pe:
+            return f'<svg class="em-pe" viewBox="0 0 650 1130"><g transform="translate(56 92)">{o}</g><g transform="translate(35 772)">{lado}{volta(330)}</g></svg>'
+        return f'<svg class="deitado" viewBox="0 0 1280 700"><g transform="translate(66 102)">{o}</g><g transform="translate(656 30)">{lado}{volta(638)}</g></svg>'
+
+    corpo = cena(62, False) + cena(72, True)
+    alvos = "".join(f'<g id="n{n}"/>' for n in range(N + 1))
+    (SAI / "partida.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%"><title>Carlsen x Karjakin, 2016, lance a lance</title>'
+                                     f"<style>{css}</style>{alvos}<rect class=\"fundo\" width=\"100%\" height=\"100%\"/>{letras.defs()}{corpo}</svg>\n")
 
 
 def abertura():
@@ -406,8 +488,6 @@ def botoes():
             w = contorno(nome, 24, 700, 95)[1] + 76
             svg(f"link-{k}-{tema}.svg", round(w), 52, f'<rect width="{w:.0f}" height="52" rx="26" fill="{c["botao"]}"/><svg x="20" y="14" width="24" height="24" viewBox="0 0 24 24" fill="{c["texto"]}" color="{c["texto"]}">{ic}</svg>'
                 + t(nome, 24, 54, 34.5, c["texto"], peso=700, larg=95), nome)
-        for k, d in {"inicio": "M6 5v14M19 5l-9 7 9 7z", "volta": "M16 5l-9 7 9 7z", "avanca": "M8 5l9 7-9 7z", "fim": "M18 5v14M5 5l9 7-9 7z"}.items():
-            svg(f"nav-{k}-{tema}.svg", 84, 52, f'<rect width="84" height="52" rx="26" fill="{SOL}"/><g transform="translate(28 12) scale(1.17)" fill="{TINTA}" stroke="{TINTA}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="{d}"/></g>', k)
         w = contorno("Ver lance a lance", 24, 700, 95)[1] + 84
         svg(f"link-lances-{tema}.svg", round(w), 52, f'<rect width="{w:.0f}" height="52" rx="26" fill="{SOL}"/><path fill="{TINTA}" d="M24 16l16 10-16 10z"/>' + t("Ver lance a lance", 24, 54, 34.5, TINTA, peso=700, larg=95), "Ver lance a lance")
         svg(f"github-{tema}.svg", 24, 24, f'<g fill="{c["texto"]}">{gh}</g>', "GitHub")
@@ -415,7 +495,7 @@ def botoes():
 
 
 abertura()
-estados()
+navegavel()
 respostas()
 stack()
 botoes()

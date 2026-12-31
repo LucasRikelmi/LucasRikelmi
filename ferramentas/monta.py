@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
-"""Monta o README e as páginas de partida/, uma por lance. Uso: python3 ferramentas/monta.py (rodar na raiz do repositório)"""
-import json
+"""Monta o README. Uso: python3 ferramentas/monta.py (rodar na raiz do repositório)"""
 import pathlib
 
 G = "https://github.com/LucasRikelmi/"
 
 
-def fig(nome, alt, attr, raiz=""):
+def fig(nome, alt, attr):
     # <picture> com tema também evita que o GitHub embrulhe a imagem em um link, o que impediria o clique no <summary>
-    return f'<picture><source media="(prefers-color-scheme: dark)" srcset="{raiz}imagens/{nome}-escuro.svg"><img src="{raiz}imagens/{nome}-claro.svg" {attr} alt="{alt}"></picture>'
+    return f'<picture><source media="(prefers-color-scheme: dark)" srcset="imagens/{nome}-escuro.svg"><img src="imagens/{nome}-claro.svg" {attr} alt="{alt}"></picture>'
 
 
 BOTOES = [("portfolio", "Portfólio", "https://lucasrikelmi.dev"), ("curriculo", "Currículo em PDF", "https://lucasrikelmi.dev/curriculo/Curriculo_Lucas_Rikelmi.pdf"),
@@ -56,11 +55,11 @@ CAPA = ('<picture><source media="(max-width: 600px) and (prefers-color-scheme: d
 
 LEIAME = f"""{CAPA}
 
-<a href="partida/00.md">{fig("link-lances", "Ver a partida lance a lance, com botões de voltar e avançar", 'height="42"')}</a>
+<a href="https://raw.githubusercontent.com/LucasRikelmi/LucasRikelmi/main/imagens/partida.svg#n0">{fig("link-lances", "Ver a partida lance a lance, com botões de voltar e avançar", 'height="42"')}</a>
 
 {botoes}
 
-Moro em Aparecida de Goiânia, estudo Ciência da Computação na PUC Goiás e procuro estágio em desenvolvimento ou dados, remoto ou em Goiânia e região.
+Moro em Aparecida de Goiânia, estudo Ciência da Computação na PUC Goiás e procuro estágio em desenvolvimento ou dados, remoto ou em Goiânia e região. Os seis projetos desta página estão no ar e abrem sem instalar nada.
 
 ## Um lance vale o título mundial
 
@@ -94,58 +93,4 @@ A partida lá em cima é a última do desempate do Mundial de 2016. Ela para aqu
 
 </details>"""
 
-# Cada lance é um estado com endereço próprio: voltar é abrir o arquivo anterior, avançar é abrir o seguinte
-P = json.loads(pathlib.Path("ferramentas/partida.json").read_text())
-L = P["lances"]
-PT = str.maketrans("KQRBN", "RDTBC")
-FIM = len(L)
-numero = lambda n: f"{(n + 1) // 2}{'.' if n % 2 else '...'}"
-JOGO = "../README.md#um-lance-vale-o-título-mundial"
-
-
-def lista(n):
-    o = []
-    for i, x in enumerate(L, 1):
-        if i == FIM and n < FIM:
-            o.append(f"50. [?]({JOGO})")
-            continue
-        san = x["san"].translate(PT)
-        o.append((f"{(i + 1) // 2}. " if i % 2 else "") + (f"**{san}**" if i == n else f"[{san}]({i:02}.md)"))
-    return " ".join(o)
-
-
-def pagina(n):
-    nav = lambda k, alt, d: f'<a href="{d:02}.md">{fig("nav-" + k, alt, 'height="44"', "../")}</a>'
-    if n == 0:
-        titulo, txt = "Posição inicial", "Carlsen joga de brancas, e Karjakin de pretas. Cada um tem 25 minutos, mais 10 segundos por lance."
-    else:
-        x = L[n - 1]
-        titulo, txt = f"{numero(n)} {x['san'].translate(PT)}", ("Melhor lance" if x["tipo"] == "melhor" else x["tipo"].capitalize())
-        if x["tipo"] == "abertura":
-            txt += f": Defesa Siciliana" if n > 1 else ""
-        elif x["tipo"] not in ("melhor", "ótimo", "brilhante"):
-            txt += f". O Stockfish prefere {x['melhor'].translate(PT)}"
-        txt += "."
-        if n == FIM - 1:
-            txt += f" Agora é a vez das brancas, e o lance vale o título: [escolha o seu]({JOGO})."
-        if n == FIM:
-            txt += " Karjakin abandonou, e Carlsen ficou com o título."
-    # botões acima do tabuleiro: o GitHub volta ao topo a cada página, e eles ficam sempre no mesmo lugar
-    return f"""### {titulo}
-
-{nav("inicio", "Início", 0)} {nav("volta", "Voltar um lance", max(0, n - 1))} {nav("avanca", "Avançar um lance", min(FIM, n + 1))} {nav("fim", "Fim da partida", FIM)}
-
-<img src="../imagens/partida/{n:02}.svg" width="480" alt="Tabuleiro: {titulo}">
-
-{txt}
-
-{lista(n)}
-
-[Voltar ao perfil](https://github.com/LucasRikelmi)
-"""
-
-
 pathlib.Path("README.md").write_text(LEIAME + "\n")
-pathlib.Path("partida").mkdir(exist_ok=True)
-for n in range(FIM + 1):
-    pathlib.Path(f"partida/{n:02}.md").write_text(pagina(n))
